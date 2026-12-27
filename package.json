@@ -1,0 +1,51 @@
+{
+  "name": "hands-on",
+  "private": true,
+  "workspaces": [
+    "workers/sign-in"
+  ],
+  "type": "module",
+  "engines": {
+    "node": "^24.16.0 || >=26.3.0"
+  },
+  "scripts": {
+    "test:unit": "vitest run --config vitest.unit.config.ts",
+    "test:coverage": "vitest run --config vitest.unit.config.ts --coverage.enabled",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:e2e": "playwright test --config tests/e2e/playwright.config.ts",
+    "typecheck": "tsc --noEmit -p . && cd workers/sign-in && cf workers types > /dev/null && tsc --noEmit -p .",
+    "lint": "eslint --max-warnings 0 .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "build": "tsc --noEmit -p .",
+    "languages": "node languages.mjs",
+    "settings": "node settings.mjs",
+    "setup": "node setup.mjs",
+    "update": "node update.mjs",
+    "follow": "node follow.mjs",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "@shyden-labs/playwright-devices": ">=0.3.1",
+    "@types/node": "26.6.12",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "10.17.0",
+    "husky": "9.1.7",
+    "lint-staged": "17.7.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2",
+    "yaml": "2.9.1"
+  },
+  "allowScripts": {
+    "fsevents": false,
+    "workerd": false
+  },
+  "lint-staged": {
+    "*": "prettier --write --ignore-unknown",
+    "*.{ts,mts,cts,js,mjs,cjs}": "eslint --max-warnings 0"
+  }
+}

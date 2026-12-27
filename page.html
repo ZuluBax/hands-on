@@ -1,0 +1,3911 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>__NAME__'s coding progress</title>
+    <meta
+      name="claude:search"
+      content="A personal coding progress profile with a picture, a short bio, a coder level, a difficulty from 1 to 50, XP and a daily streak with a heat map, badges to wear and over 1,000 bronze, silver, gold, platinum and hidden medals to unlock. A climbing constellation shows the current difficulty, with a guide to what every step means and a list of recent pieces of code. Night-sky look with mint and violet light. Also known as a gamer profile, skill tree or achievement wall."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <!-- Before the stylesheet, which scripts after it wait for: who is signed in is asked while the page still arrives. -->
+    <script>
+      /* __EARLY__ */
+    </script>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400..800&family=Instrument+Sans:wght@400..700&display=swap"
+    />
+    <style>
+      /* VOICE a personal game profile, warm and plain, in the look of shyden.co.uk
+   IDEA a constellation being joined up: 50 levels are 50 stars on one climbing line
+   PICTURE the climb across an aurora sky, full width, with the current star lit
+   COLOUR shyden.co.uk's own: near-black sky, mint light, violet and blue ribbons; pale sky and deep green by day
+   TYPE Bricolage Grotesque + Instrument Sans, as on shyden.co.uk
+   LAYOUT title and score across the top, sky beneath; levels, achievements, then recent work */
+      :root {
+        color-scheme: light dark;
+        --pip: 66px;
+        --bg: light-dark(#eef1f4, #04070d);
+        --surface: light-dark(#fff, #0a121e);
+        --ink: light-dark(#111821, #eaf2ff);
+        --soft: light-dark(#4d5866, #8fa6c6);
+        --accent: light-dark(#006652, #38f5c8);
+        --on: light-dark(#fff, #04140f);
+        --line: light-dark(#1118212b, #ffffff24);
+        --dim: light-dark(#8793a1, #50627c);
+        --ra: light-dark(#00967847, #38f5c84d);
+        --rb: light-dark(#6e5ae638, #7a5cff5c);
+        --rc: light-dark(#2882dc38, #288ce64d);
+        --warn: light-dark(#b42318, #ff8a7c);
+      }
+      :root[data-theme='light'] {
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      html {
+        scroll-padding-top: 16px;
+        scroll-behavior: smooth;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+      /* The page's sections, and the way back to the top (shyden-labs/hands-on#65). The sections are in Material
+         Design's navigation drawer (shyden-labs/hands-on#200): a full-height panel against the left edge. From 1,200
+         pixels wide, Material 3's large window class, it is open beside the content and folds into a slim strip;
+         narrower, the Sections button slides it out over a dimmed page. */
+      .toc-open,
+      .to-top {
+        position: fixed;
+        bottom: 16px;
+        z-index: 20;
+        font: inherit;
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: 99px;
+        border: 1px solid var(--soft);
+        background: var(--surface);
+        color: var(--ink);
+        cursor: pointer;
+      }
+      .toc-open {
+        left: 16px;
+      }
+      .to-top {
+        right: 16px;
+      }
+      .to-top[hidden] {
+        display: none;
+      }
+      .toc-scrim {
+        position: fixed;
+        inset: 0;
+        z-index: 21;
+        background: color-mix(in srgb, #000 45%, transparent);
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity 0.2s ease,
+          visibility 0.2s;
+      }
+      .toc-scrim.open {
+        opacity: 1;
+        visibility: visible;
+        /* There at once, so a click on it closes the drawer however soon it comes. */
+        transition:
+          opacity 0.2s ease,
+          visibility 0s;
+      }
+      .toc {
+        position: fixed;
+        z-index: 22;
+        inset: 0 auto 0 0;
+        box-sizing: border-box;
+        width: min(280px, calc(100vw - 56px));
+        overflow: auto;
+        padding: 16px 8px;
+        background: var(--surface);
+        /* Its edge stands out 3:1 in light and dark (shyden-labs/hands-on#107). */
+        border: 0 solid color-mix(in srgb, var(--soft) 78%, var(--surface));
+        border-right-width: 1px;
+        box-shadow: 0 0 34px -12px color-mix(in srgb, var(--ink) 45%, transparent);
+        transform: translateX(-100%);
+        visibility: hidden;
+        transition:
+          transform 0.2s ease,
+          width 0.2s ease,
+          visibility 0.2s;
+      }
+      .toc.open {
+        transform: none;
+        visibility: visible;
+        /* Visible at once as it opens, so focus can go into it; it stays visible while it slides shut. */
+        transition:
+          transform 0.2s ease,
+          width 0.2s ease,
+          visibility 0s;
+      }
+      .toc-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin: 0 4px 8px 12px;
+      }
+      .toc-title {
+        margin: 0;
+        color: var(--soft);
+        font-size: 12px;
+        font-weight: 650;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .toc-fold {
+        display: none;
+        place-items: center;
+        flex: none;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        border-radius: 12px;
+        background: none;
+        color: var(--ink);
+        font: inherit;
+        font-size: 22px;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .toc-fold:hover {
+        background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+      }
+      .toc ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .toc li + li {
+        margin-top: 2px;
+      }
+      .toc a {
+        display: block;
+        padding: 8px 12px;
+        border-radius: 10px;
+        color: var(--ink);
+        text-decoration: none;
+        transition: background-color 0.15s ease;
+      }
+      .toc a:hover {
+        background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+      }
+      /* The section in view: a tinted pill with an accent bar on its left. */
+      .toc a[aria-current] {
+        background: color-mix(in srgb, var(--accent) 15%, var(--surface));
+        box-shadow: inset 3px 0 0 var(--accent);
+        font-weight: 650;
+      }
+      @media (min-width: 1200px) {
+        .toc-open,
+        .toc-scrim {
+          display: none;
+        }
+        .toc {
+          width: 240px;
+          box-shadow: none;
+          transform: none;
+          visibility: visible;
+        }
+        .toc-fold {
+          display: grid;
+        }
+        /* Folded right to left into a strip that keeps only the button to open it again. */
+        .toc.folded {
+          width: 56px;
+          padding-inline: 6px;
+          overflow: hidden;
+        }
+        .toc.folded .toc-head {
+          margin: 0 0 8px;
+        }
+        .toc.folded .toc-title,
+        .toc.folded ul {
+          display: none;
+        }
+        body {
+          padding-left: 240px;
+          transition: padding-left 0.2s ease;
+        }
+        body.toc-folded {
+          padding-left: 56px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .toc,
+        .toc.open,
+        .toc a,
+        .toc-scrim,
+        .toc-scrim.open,
+        body {
+          transition: none;
+        }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.55 'Instrument Sans',
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+        line-height: 1.08;
+        letter-spacing: -0.02em;
+        margin: 0;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(34px, 5vw, 52px);
+        font-weight: 700;
+      }
+      h2 {
+        font-size: clamp(26px, 3vw, 34px);
+        font-weight: 700;
+      }
+      h3 {
+        font-size: 18px;
+        font-weight: 650;
+      }
+      p {
+        margin: 0;
+      }
+      a {
+        color: var(--accent);
+      }
+      .band {
+        padding: clamp(28px, 4vw, 60px) max(5vw, 16px);
+      }
+      .band > * {
+        max-width: 1120px;
+        margin-inline: auto;
+      }
+      .lead {
+        color: var(--soft);
+        max-width: 66ch;
+        margin-top: 12px;
+      }
+      .band > .lead {
+        max-width: 1120px;
+        padding-right: max(0px, calc(min(100%, 1120px) - 66ch));
+      }
+      .sky {
+        position: relative;
+        overflow: hidden;
+        padding-bottom: 0;
+      }
+      .top {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 28px 48px;
+        align-items: end;
+      }
+      .score {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 20px 24px;
+        align-items: center;
+        background: color-mix(in srgb, var(--surface) 78%, transparent);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 22px 24px;
+      }
+      .lvl,
+      .lvl b {
+        display: grid;
+        place-items: center;
+        clip-path: polygon(50% 0, 94% 25%, 94% 75%, 50% 100%, 6% 75%, 6% 25%);
+      }
+      .lvl {
+        width: 112px;
+        height: 112px;
+        background: linear-gradient(155deg, #7a5cff, #288ce6 48%, #1fc9a4);
+      }
+      .lvl b {
+        width: 96px;
+        height: 96px;
+        background: var(--surface);
+        font:
+          750 44px/1 'Bricolage Grotesque',
+          system-ui,
+          sans-serif;
+      }
+      .name {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 12px;
+        align-items: baseline;
+      }
+      .name strong {
+        font:
+          700 26px/1.15 'Bricolage Grotesque',
+          system-ui,
+          sans-serif;
+        letter-spacing: -0.02em;
+      }
+      .name span,
+      .xpnum span {
+        color: var(--soft);
+      }
+      .xpbar {
+        height: 18px;
+        border-radius: 99px;
+        background: var(--line);
+        overflow: hidden;
+        margin: 12px 0 8px;
+      }
+      .xpbar i {
+        display: block;
+        height: 100%;
+        min-width: 18px;
+        border-radius: 99px;
+        background: linear-gradient(90deg, #7a5cff, #288ce6 45%, #1fc9a4);
+        animation: fill 1s ease-out;
+      }
+      @keyframes fill {
+        from {
+          width: 0;
+        }
+      }
+      .xpnum {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0 16px;
+        font-variant-numeric: tabular-nums;
+      }
+      .xpnum b {
+        font-weight: 650;
+      }
+      .facts {
+        grid-column: 1/-1;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        border-top: 1px solid var(--line);
+        padding-top: 16px;
+      }
+      .facts div {
+        display: grid;
+        gap: 4px;
+        align-content: start;
+      }
+      .facts b {
+        display: flex;
+        align-items: center;
+        height: 30px;
+        font:
+          700 26px/30px 'Bricolage Grotesque',
+          system-ui,
+          sans-serif;
+      }
+      .facts span {
+        color: var(--soft);
+        font-size: 14px;
+      }
+      .move {
+        display: grid;
+        margin-left: 7px;
+      }
+      .move svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 3.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .facts .rose {
+        color: light-dark(#0b7a3b, #3ddc84);
+      }
+      .facts .fell {
+        color: light-dark(#b42318, #ff6b5a);
+      }
+      .bar {
+        height: 8px;
+        border-radius: 9px;
+        background: var(--line);
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        border-radius: 9px;
+        background: var(--accent);
+      }
+      .me {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 16px 24px;
+        align-items: center;
+      }
+      .me .lead {
+        margin-top: 8px;
+      }
+      .face {
+        width: clamp(88px, 11vw, 132px);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        overflow: hidden;
+        border: 3px solid var(--accent);
+        background: linear-gradient(150deg, var(--rb), var(--ra)), var(--surface);
+      }
+      .face img,
+      .face svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .face text {
+        font:
+          700 46px 'Bricolage Grotesque',
+          system-ui,
+          sans-serif;
+        fill: var(--ink);
+      }
+      .edit {
+        grid-column: 1/-1;
+      }
+      .edit button,
+      .pick {
+        font: inherit;
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 20px;
+        border-radius: 99px;
+        border: 1px solid var(--accent);
+        background: none;
+        color: var(--accent);
+        cursor: pointer;
+      }
+      .edit form {
+        display: grid;
+        gap: 10px;
+        justify-items: start;
+        margin-top: 12px;
+      }
+      .edit form[hidden] {
+        display: none;
+      }
+      .pick input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+      }
+      .pick:focus-within {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        width: 100%;
+      }
+      .row input {
+        flex: 1 1 14em;
+        font: inherit;
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: 99px;
+        border: 1px solid var(--dim);
+        background: var(--surface);
+        color: var(--ink);
+      }
+      .edit form {
+        max-width: 420px;
+      }
+      dialog {
+        width: min(420px, calc(100vw - 24px));
+        max-height: calc(100dvh - 24px);
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 22px;
+        background: var(--surface);
+        color: var(--ink);
+      }
+      dialog::backdrop {
+        background: #02040acc;
+      }
+      dialog h2 {
+        font-size: 24px;
+        margin-bottom: 16px;
+      }
+      .stage2 {
+        position: relative;
+        width: min(100%, 320px);
+        margin: 0 auto 18px;
+        aspect-ratio: 1;
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      .stage2 canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+        touch-action: none;
+      }
+      .stage2 canvas:active {
+        cursor: grabbing;
+      }
+      .stage2::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(circle closest-side, transparent 98%, #fff 98.5%, #fff 99.5%, #02040ab3 100%);
+      }
+      .knob {
+        display: grid;
+        grid-template-columns: 5.5em minmax(0, 1fr) 3.5em;
+        gap: 12px;
+        align-items: center;
+        min-height: 44px;
+      }
+      .knob input {
+        width: 100%;
+        accent-color: var(--accent);
+        height: 32px;
+      }
+      .knob output {
+        text-align: right;
+        color: var(--soft);
+        font-variant-numeric: tabular-nums;
+      }
+      .tools {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .tools.ends {
+        margin-top: 20px;
+      }
+      .tools button {
+        font: inherit;
+        min-height: 44px;
+        border-radius: 99px;
+        border: 1px solid var(--line);
+        background: none;
+        color: var(--ink);
+        cursor: pointer;
+      }
+      .tools button:hover {
+        border-color: var(--accent);
+      }
+      .tools .go {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--on);
+        font-weight: 650;
+      }
+      .said {
+        display: block;
+      }
+      #cropSaid {
+        color: var(--soft);
+        min-height: 1.5em;
+        margin-top: 8px;
+      }
+      #said:not(:empty) {
+        margin-top: 10px;
+        color: var(--soft);
+      }
+      .fig {
+        position: relative;
+        height: clamp(250px, 34vw, 380px);
+        max-width: none !important;
+        margin: 12px calc(-1 * max(5vw, 16px)) 0;
+      }
+      .fig svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .fig text {
+        font:
+          600 14px 'Instrument Sans',
+          system-ui,
+          sans-serif;
+        fill: var(--ink);
+        paint-order: stroke;
+        stroke: var(--bg);
+        stroke-width: 5px;
+        stroke-linejoin: round;
+      }
+      .fig .halo {
+        animation: pulse 3.2s ease-in-out infinite;
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      @keyframes pulse {
+        50% {
+          transform: scale(1.35);
+          opacity: 0.35;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .fig .halo,
+        .xpbar i {
+          animation: none;
+        }
+      }
+      .rules {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px 40px;
+        margin-top: 28px;
+      }
+      .rules p {
+        color: var(--soft);
+        margin-top: 6px;
+      }
+      /* The stages, folded under the climb they describe, opened by the viewer (shyden-labs/hands-on#111). */
+      .stagebox {
+        margin-block: 8px clamp(24px, 3vw, 40px);
+      }
+      :is(.stagebox, .badgebox) summary {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 12px;
+        min-height: 44px;
+        padding: 10px 18px 10px 44px;
+        position: relative;
+        background: color-mix(in srgb, var(--surface) 86%, transparent);
+        border: 1px solid color-mix(in srgb, var(--soft) 78%, var(--surface));
+        border-radius: 14px;
+        color: var(--ink);
+        font-weight: 650;
+        cursor: pointer;
+        list-style: none;
+      }
+      :is(.stagebox, .badgebox) summary::-webkit-details-marker {
+        display: none;
+      }
+      :is(.stagebox, .badgebox) summary::before {
+        content: '';
+        position: absolute;
+        left: 20px;
+        top: 50%;
+        width: 8px;
+        height: 8px;
+        border: solid var(--accent);
+        border-width: 0 2px 2px 0;
+        transform: translateY(-70%) rotate(45deg);
+        transition: transform 0.15s;
+      }
+      :is(.stagebox, .badgebox)[open] summary::before {
+        transform: translateY(-30%) rotate(-135deg);
+      }
+      .stagenow {
+        color: var(--soft);
+        font-weight: 400;
+      }
+      .stagebox .stages {
+        margin-top: 16px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        :is(.stagebox, .badgebox) summary::before {
+          transition: none;
+        }
+      }
+      .stages {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+        margin-top: 32px;
+      }
+      .stage {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 20px 22px;
+      }
+      .stage li span:nth-child(2)::first-letter {
+        text-transform: uppercase;
+      }
+      .stage.here {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 1px var(--accent);
+      }
+      .stage > p {
+        color: var(--soft);
+        margin: 4px 0 12px;
+      }
+      .stage ol {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .stage li {
+        display: grid;
+        grid-template-columns: 2.2em minmax(0, 1fr) auto;
+        gap: 8px;
+        padding: 4px 0;
+        color: var(--soft);
+      }
+      .stage li b {
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+      }
+      .stage li.done {
+        color: var(--ink);
+      }
+      .stage li.now {
+        color: var(--accent);
+        font-weight: 650;
+      }
+      .tally {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px 20px;
+        align-items: end;
+        margin-top: 14px;
+        color: var(--soft);
+      }
+      .tally .bar,
+      .tally .counts {
+        grid-column: 1/-1;
+      }
+      .head {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px 24px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .tabs {
+        margin-top: 30px;
+        border-bottom: 1px solid var(--line);
+      }
+      .nav {
+        position: relative;
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .nav button {
+        flex: none;
+        font: inherit;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        min-height: 48px;
+        padding: 0 14px;
+        border: 0;
+        border-bottom: 3px solid transparent;
+        background: none;
+        color: var(--soft);
+        cursor: pointer;
+      }
+      .nav button:hover {
+        color: var(--ink);
+      }
+      .nav [aria-pressed='true'] {
+        color: var(--ink);
+        font-weight: 650;
+        border-color: var(--accent);
+      }
+      .nav svg {
+        width: 20px;
+        height: 20px;
+      }
+      .nav [aria-pressed='true'] svg {
+        color: var(--accent);
+      }
+      .nav :focus-visible,
+      .seg :focus-visible {
+        outline-offset: -3px;
+      }
+      .slide {
+        position: relative;
+      }
+      .slide > .go {
+        position: absolute;
+        z-index: 2;
+        top: 0;
+        bottom: 0;
+        width: 72px;
+        border: 0;
+        padding: 0;
+        background: linear-gradient(90deg, transparent, var(--bg) 55%);
+        color: var(--accent);
+        display: grid;
+        place-items: center end;
+        cursor: pointer;
+      }
+      .slide > .go.back {
+        left: 0;
+        transform: scaleX(-1);
+      }
+      .slide > .go.on {
+        right: 0;
+      }
+      .slide > .go[hidden] {
+        display: none;
+      }
+      .slide > .go span {
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: var(--on);
+        box-shadow: 0 2px 12px #0007;
+      }
+      .slide > .go svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .seg {
+        display: flex;
+        min-width: 0;
+        margin: 0;
+        border: 1px solid var(--line);
+        border-radius: 99px;
+        padding: 3px;
+      }
+      .seg button {
+        font: inherit;
+        font-size: 15px;
+        min-height: 38px;
+        padding: 0 16px;
+        border: 0;
+        border-radius: 99px;
+        background: none;
+        color: var(--soft);
+        cursor: pointer;
+      }
+      .seg [aria-pressed='true'] {
+        background: var(--accent);
+        color: var(--on);
+        font-weight: 650;
+      }
+      .panel {
+        margin-top: 32px;
+        min-height: 420px;
+      }
+      .tracks {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 430px), 1fr));
+        gap: 18px;
+        margin-top: 18px;
+      }
+      .track {
+        display: grid;
+        grid-template-rows: auto auto 1fr;
+        gap: 16px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 20px 22px;
+      }
+      .track header {
+        display: grid;
+        grid-template-columns: 24px minmax(0, 1fr) auto;
+        gap: 12px;
+        align-items: center;
+      }
+      .track header svg {
+        width: 24px;
+        height: 24px;
+        color: var(--accent);
+      }
+      .track h4 {
+        margin: 0;
+        font:
+          650 18px/1.2 'Bricolage Grotesque',
+          system-ui,
+          sans-serif;
+      }
+      .track header span {
+        font-size: 14px;
+        color: var(--soft);
+        font-variant-numeric: tabular-nums;
+      }
+      .track.done {
+        border-color: var(--accent);
+      }
+      .pips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 10px;
+        align-content: start;
+      }
+      .pips button {
+        position: relative;
+        padding: 0;
+        cursor: pointer;
+        background: none;
+        font:
+          650 13px/1 'Instrument Sans',
+          system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      .pips .medal {
+        width: var(--pip);
+        border: 0;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .pips .medal {
+          transition: transform 0.15s;
+        }
+        .prize .medal {
+          transition: transform 0.2s;
+        }
+      }
+      .pips .medal:hover {
+        transform: scale(1.08);
+      }
+      .pips .next .pic {
+        filter: drop-shadow(0 0 7px var(--m));
+      }
+      .medal.fresh .pic,
+      .prize.fresh .pic {
+        filter: drop-shadow(0 0 5px #ff7aa8) drop-shadow(0 0 10px #ff7aa8);
+      }
+      .pips [aria-expanded='true'] {
+        outline: 2px solid var(--ink);
+        outline-offset: 3px;
+        border-radius: 14px;
+      }
+      /* A pressed medal's details: a bubble straight under the medal's own line of medals, its arrow at the medal
+         (shyden-labs/hands-on#110), so they are read without scrolling, on every card and every width. */
+      .about {
+        position: relative;
+        grid-column: 1 / -1;
+        margin-top: 4px;
+        scroll-margin-block: 16px;
+        padding: 12px 14px;
+        background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+        border: 1px solid color-mix(in srgb, var(--soft) 78%, var(--surface));
+        border-radius: 14px;
+        box-shadow: 0 10px 26px -16px color-mix(in srgb, var(--ink) 45%, transparent);
+      }
+      .about[hidden] {
+        display: none;
+      }
+      .about::before {
+        content: '';
+        position: absolute;
+        top: -7px;
+        left: calc(var(--x, 24px) - 6px);
+        width: 12px;
+        height: 12px;
+        background: inherit;
+        border: inherit;
+        border-width: 1px 0 0 1px;
+        border-radius: 2px 0 0;
+        transform: rotate(45deg);
+      }
+      .about b {
+        font-weight: 650;
+      }
+      .about .metal {
+        margin-left: 10px;
+        vertical-align: 0.1em;
+      }
+      .about p {
+        min-height: 2.8em;
+        color: var(--soft);
+        font-size: 15px;
+        line-height: 1.4;
+      }
+      .ico {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .panel h3 {
+        font-size: 22px;
+      }
+      .panel h3:not(:first-child) {
+        margin-top: 44px;
+      }
+      .panel > p {
+        color: var(--soft);
+        margin-top: 4px;
+      }
+      .shelf {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 28px 20px;
+        margin-top: 22px;
+      }
+      .prize {
+        font: inherit;
+        color: inherit;
+        border: 0;
+        background: none;
+        padding: 0;
+        cursor: pointer;
+        display: grid;
+        justify-items: center;
+        align-content: start;
+        gap: 4px;
+        text-align: center;
+      }
+      .prize .medal {
+        width: 128px;
+        margin-bottom: 6px;
+      }
+      .prize:hover .medal {
+        transform: scale(1.05);
+      }
+      .prize span {
+        color: var(--soft);
+        font-size: 14px;
+        line-height: 1.4;
+      }
+      .medal {
+        display: grid;
+        place-items: center;
+        width: 64px;
+      }
+      .pic {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .t0 {
+        --m: #b8652d;
+        --hi: #f0a772;
+        --lo: #7a3a12;
+        --mi: #1f0c00;
+      }
+      .t1 {
+        --m: #b9c4d4;
+        --hi: #ffffff;
+        --lo: #7e8ba0;
+        --mi: #141c2c;
+      }
+      .t2 {
+        --m: #fcc419;
+        --hi: #fff0a8;
+        --lo: #c98a00;
+        --mi: #332100;
+      }
+      .t3 {
+        --m: #a9e4ff;
+        --hi: #fff;
+        --lo: #b9a6ff;
+        --mi: #141a3c;
+      }
+      .metal {
+        display: inline-block;
+        background: linear-gradient(150deg, var(--hi), var(--m) 50%, var(--m));
+        color: var(--mi) !important;
+        font:
+          700 13px/1 'Instrument Sans',
+          system-ui,
+          sans-serif !important;
+        border-radius: 99px;
+        padding: 5px 10px;
+        white-space: nowrap;
+      }
+      .ranks {
+        display: grid;
+        gap: 14px;
+        align-content: start;
+      }
+      /* The Bronze, Silver or Gold tag sits beside its group's first line of medals, not its middle, so a medal's details
+         opening under a line cannot move it (shyden-labs/hands-on#145). Its margin centres it on that line: a medal is as
+         wide as a fifth of the group's medal column, at most 70px, and 75/70 as tall; the tag is 23px tall. */
+      .rank {
+        display: grid;
+        grid-template-columns: 72px minmax(0, 1fr);
+        gap: 14px;
+        align-items: start;
+        container-type: inline-size;
+      }
+      .rank .pips {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .rank .pips .medal {
+        width: 100%;
+        max-width: 70px;
+        justify-self: center;
+      }
+      .hole {
+        display: block;
+        width: 100%;
+        max-width: 70px;
+        aspect-ratio: 100/107;
+      }
+      .which {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 10px;
+      }
+      .which .metal,
+      .which .new {
+        margin: 0 !important;
+      }
+      .rank > .metal {
+        justify-self: stretch;
+        text-align: center;
+        margin-top: calc((min(70px, (100cqw - 118px) / 5) * 75 / 70 - 23px) / 2);
+      }
+      .prize .metal {
+        margin: 3px 0 2px;
+      }
+      .rows span.metal {
+        display: inline-block;
+        margin-left: 8px;
+        font-size: 13px;
+      }
+
+      .key .t3 i,
+      .counts .t3 i {
+        background:
+          radial-gradient(circle at 32% 24%, #fffc, transparent 50%),
+          conic-gradient(from 210deg, #bff3ff, #b9a6ff, #ffc8f0, #8ff0dc, #bff3ff);
+      }
+      .counts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 22px;
+        margin-top: 16px;
+        font-size: 15px;
+        color: var(--soft);
+      }
+      .counts span {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .counts i {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 32% 24%, #fff9, transparent 48%), linear-gradient(150deg, var(--hi), var(--m) 45%, var(--lo));
+      }
+      .counts b {
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      .plat {
+        margin-top: 26px;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 6px 24px;
+        align-items: center;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 18px 24px;
+        background: linear-gradient(
+          120deg,
+          color-mix(in srgb, #b9a6ff 16%, var(--surface)),
+          var(--surface) 45%,
+          color-mix(in srgb, #8ff0dc 13%, var(--surface))
+        );
+        border-color: color-mix(in srgb, #b9a6ff 55%, var(--line));
+      }
+      .plat .medal {
+        width: 128px;
+      }
+      .plat h3 {
+        font-size: 22px;
+      }
+      .plat p {
+        color: var(--soft);
+        margin-top: 2px;
+      }
+      .plat.got {
+        border-color: #a9c8ff;
+        box-shadow:
+          0 0 0 1px #a9c8ff,
+          0 0 40px #a9a0ff40;
+      }
+      .rows {
+        list-style: none;
+        margin: 14px 0 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 40px;
+      }
+      .rows li {
+        display: grid;
+        grid-template-columns: 64px minmax(0, 1fr);
+        gap: 16px;
+        align-items: center;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .rows b {
+        font-weight: 650;
+        display: block;
+      }
+      .rows li:not(.got) b {
+        color: var(--soft);
+      }
+      .rows span {
+        color: var(--soft);
+        font-size: 15px;
+        line-height: 1.4;
+        display: block;
+      }
+      .prog {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 12px;
+        align-items: center;
+        margin-top: 6px;
+        font-size: 14px;
+        color: var(--soft);
+        font-variant-numeric: tabular-nums;
+      }
+      .prog .bar {
+        height: 5px;
+      }
+      .more {
+        font: inherit;
+        margin-top: 20px;
+        min-height: 44px;
+        padding: 0 22px;
+        border-radius: 99px;
+        border: 1px solid var(--line);
+        background: none;
+        color: var(--ink);
+        cursor: pointer;
+      }
+      .more:hover {
+        border-color: var(--accent);
+      }
+      /* A button whose edge must stand out from the page around it (WCAG 1.4.11, 3:1). */
+      .more.edge {
+        border-color: var(--soft);
+      }
+      .count {
+        margin: 16px 0 0;
+        color: var(--soft);
+        font-size: 15px;
+      }
+      .count + .more {
+        margin-top: 10px;
+      }
+      /* Sign in: an outlined pill with GitHub's mark, clear in light and dark (shyden-labs/hands-on#185). */
+      .who p {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin: 12px 0 0;
+      }
+      .who img {
+        border-radius: 50%;
+      }
+      /* The rows lay out as flex, which would otherwise override hidden: a hidden row stays hidden. */
+      .who [hidden] {
+        display: none;
+      }
+      .ghButton {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 18px;
+        border: 2px solid var(--ink);
+        border-radius: 99px;
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .ghButton:hover {
+        background: color-mix(in srgb, var(--ink) 10%, transparent);
+      }
+      .ghButton:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 20px;
+        min-height: 48px;
+        padding: 0 26px;
+        border-radius: 99px;
+        background: var(--accent);
+        color: var(--bg);
+        font-weight: 700;
+        text-decoration: none;
+        transition: background-color 0.15s;
+      }
+      .ctas {
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: 12px;
+      }
+      .cta::after {
+        content: '→' / '';
+      }
+      .cta:hover {
+        background: color-mix(in srgb, var(--accent) 85%, #000);
+      }
+      .paste {
+        margin-top: 28px;
+      }
+      .paste summary {
+        cursor: pointer;
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .paste pre {
+        max-height: 420px;
+        overflow: auto;
+        margin-top: 16px;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface);
+        color: var(--ink);
+        font:
+          13px/1.5 ui-monospace,
+          monospace;
+        white-space: pre-wrap;
+      }
+      .new {
+        display: inline-block;
+        background: #ff7aa8;
+        color: #2b0014 !important;
+        font:
+          750 13px/1 'Instrument Sans',
+          system-ui,
+          sans-serif !important;
+        letter-spacing: 0.02em;
+        border-radius: 99px;
+        padding: 4px 9px;
+        white-space: nowrap;
+      }
+      .prize.fresh {
+        position: relative;
+      }
+      .prize .new {
+        margin: 0 0 2px;
+      }
+      .about .new {
+        margin-left: 10px;
+        vertical-align: 0.1em;
+      }
+      .nav .new,
+      .nav .room {
+        box-sizing: border-box;
+        font:
+          750 13px/1 'Instrument Sans',
+          system-ui,
+          sans-serif;
+        /* Room for four digits: there are fewer than 10,000 medals, so no count is wider. */
+        min-width: calc(4ch + 12px);
+        padding: 4px 6px;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+      }
+      .nav .room {
+        display: inline-block;
+        visibility: hidden;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      .faceWrap {
+        position: relative;
+      }
+      /* The owner's edit icon sits on the picture, as on social profiles (shyden-labs/hands-on#187). */
+      .faceEdit {
+        position: absolute;
+        top: -6px;
+        right: -10px;
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border-radius: 50%;
+        border: 2px solid var(--accent);
+        background: var(--surface);
+        color: var(--accent);
+        cursor: pointer;
+        box-shadow: 0 4px 10px #0007;
+      }
+      .faceEdit[hidden] {
+        display: none;
+      }
+      .faceEdit svg {
+        width: 20px;
+        height: 20px;
+      }
+      .faceEdit:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+      }
+      #crop .pick {
+        margin-bottom: 14px;
+      }
+      #wearTitle {
+        margin-top: 22px;
+        padding-top: 18px;
+        border-top: 1px solid var(--line);
+        font-size: 19px;
+      }
+      .wearHint,
+      #wearSaid {
+        color: var(--soft);
+        font-size: 15px;
+      }
+      #wearSaid {
+        min-height: 1.5em;
+        margin-top: 8px;
+      }
+      .wearList h4 {
+        margin-top: 16px;
+        font-size: 16px;
+      }
+      .wearGroup {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .wearList button {
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        gap: 4px;
+        min-height: 44px;
+        padding: 8px 6px;
+        border: 1px solid var(--soft);
+        border-radius: 14px;
+        background: none;
+        color: var(--ink);
+        font: inherit;
+        font-size: 13px;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+        cursor: pointer;
+      }
+      .wearList img {
+        width: 48px;
+        height: 48px;
+      }
+      .wearList button[aria-pressed='true'] {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--on);
+        font-weight: 650;
+      }
+      #discard p {
+        margin-bottom: 18px;
+      }
+      #worn {
+        position: absolute;
+        right: -16px;
+        bottom: -12px;
+        width: 62%;
+        filter: drop-shadow(0 4px 10px #0009);
+      }
+      #worn[hidden] {
+        display: none;
+      }
+      .wearing {
+        color: var(--accent);
+        font-weight: 650;
+        margin-top: 6px;
+      }
+      .burn {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 22px 48px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 22px 24px;
+        align-items: center;
+        margin-top: 26px;
+      }
+      .flame {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .flame svg {
+        width: 68px;
+        height: 68px;
+        flex: none;
+        margin: -4px;
+      }
+      /* Today's fire stays grey and cold until the day counts (shyden-labs/hands-on#59). */
+      .flame:not([data-fire='lit']) svg {
+        filter: grayscale(1);
+        opacity: 0.5;
+      }
+      .flame .blaze {
+        transform-box: fill-box;
+        transform-origin: 50% 100%;
+      }
+      .flame:not([data-fire='lit']) .blaze,
+      .flame .spark {
+        display: none;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .flame[data-fire='lit'] .blaze {
+          animation: flicker 1.6s ease-in-out infinite alternate;
+        }
+        .flame[data-fire='1'] .spark {
+          animation: glimmer 0.9s ease-in-out infinite alternate;
+        }
+      }
+      @keyframes flicker {
+        0% {
+          transform: scale(1, 1) skewX(0deg);
+        }
+        50% {
+          transform: scale(0.96, 1.05) skewX(-2deg);
+        }
+        100% {
+          transform: scale(1.03, 0.97) skewX(2deg);
+        }
+      }
+      @keyframes glimmer {
+        to {
+          opacity: 0.45;
+        }
+      }
+      .flame b {
+        display: block;
+        font:
+          750 48px/1 'Bricolage Grotesque',
+          system-ui,
+          sans-serif;
+      }
+      .flame span {
+        white-space: nowrap;
+      }
+      .flame span,
+      .burn small {
+        color: var(--soft);
+        font-size: 15px;
+      }
+      .flame .today {
+        max-width: 22ch;
+        white-space: normal;
+      }
+      .flame .today.last-hour {
+        color: light-dark(#b3001b, #ff8f8f);
+        font-weight: 700;
+      }
+      .goal {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .goal i {
+        flex: 1;
+        height: 14px;
+        border-radius: 99px;
+        background: var(--line);
+      }
+      .goal i.on {
+        background: linear-gradient(90deg, #ff9d2e, #ff5426);
+      }
+      .sides {
+        display: flex;
+        gap: 32px;
+      }
+      .sides div {
+        display: grid;
+      }
+      .sides b {
+        font:
+          700 26px/1.1 'Bricolage Grotesque',
+          system-ui,
+          sans-serif;
+      }
+      .heatbox {
+        overflow-x: auto;
+        margin-top: 26px;
+        padding: 4px 4px 8px 0;
+      }
+      .heat {
+        display: grid;
+        grid-template-rows: 20px repeat(7, 15px);
+        grid-auto-flow: column;
+        grid-auto-columns: 15px;
+        gap: 4px;
+        width: max-content;
+      }
+      .heat span {
+        font-size: 13px;
+        color: var(--soft);
+        line-height: 15px;
+        white-space: nowrap;
+      }
+      .heat :is(i, button) {
+        border: 0;
+        padding: 0;
+        border-radius: 4px;
+        background: var(--line);
+      }
+      .heat button {
+        width: 15px;
+        height: 15px;
+        cursor: pointer;
+      }
+      /* Each day of the streak is a fire: its own shape, painted in its own colour (shyden-labs/hands-on#36). */
+      .heat :is(.lit, .ice, .held, .ashes, .glow) {
+        position: relative;
+        background: none;
+      }
+      .heat :is(.lit, .ice, .held, .ashes, .glow)::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: currentColor;
+        mask: var(--shape) center / contain no-repeat;
+      }
+      .heat .lit {
+        --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1c1 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3-1-3 0-6 1-8z'/%3E%3C/svg%3E");
+        color: light-dark(#c2410c, #ff8a3d);
+      }
+      /* A lit day burns at one of three intensities, by how many times the target was met (shyden-labs/hands-on#57):
+         a bigger flame each time, darker in light mode as a heat map darkens, brighter and hotter in dark mode. */
+      .heat .lit[data-heat='1'] {
+        color: light-dark(#c2410c, #f97316);
+      }
+      .heat .lit[data-heat='1']::before {
+        inset: 3px;
+      }
+      .heat .lit[data-heat='2'] {
+        color: light-dark(#b91c1c, #fcd34d);
+      }
+      .heat .lit[data-heat='2']::before {
+        inset: 1.5px;
+      }
+      .heat .lit[data-heat='3'] {
+        color: light-dark(#7f1d1d, #fef9c3);
+      }
+      .heat .ice {
+        --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 1h14v14H1zM2.5 2.5v11h11v-11zM8 4.5c.6 1.7 2.6 2.6 2.6 4.8a2.6 2.6 0 0 1-5.2 0c0-1 .5-1.7 1-2.1 0 .9.5 1.5 1 1.5-.5-1.5 0-3 .6-4.2z'/%3E%3C/svg%3E");
+        color: light-dark(#0369a1, #7dd3fc);
+      }
+      .heat .held {
+        --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 3h3v10H4zM9 3h3v10H9z'/%3E%3C/svg%3E");
+        color: var(--soft);
+      }
+      .heat .ashes {
+        --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 14c1-3 3-4 5-4 .8-.8 3.2-.8 4 0 2 0 4 1 5 4zM5 8h1.5v1.5H5zM9.5 7H11v1.5H9.5z'/%3E%3C/svg%3E");
+        color: light-dark(#5f6670, #a3acb8);
+      }
+      .heat .glow {
+        --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8z'/%3E%3C/svg%3E");
+        color: light-dark(#a14a07, #fbbf24);
+      }
+      .heat .now {
+        outline: 2px solid var(--ink);
+        outline-offset: 1px;
+      }
+      .heat button:is(:focus-visible, [aria-pressed='true']) {
+        outline: 2px solid #ffcf4d;
+        outline-offset: 1px;
+      }
+      .dayDetail {
+        margin-top: 20px;
+        padding: 20px 24px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+      }
+      .dayDetail[hidden] {
+        display: none;
+      }
+      .dayDetail h3 {
+        font-size: 20px;
+      }
+      .dayDetail small,
+      .dayDetail .learnt {
+        color: var(--soft);
+        font-size: 15px;
+      }
+      .dayTotal {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 4px 20px;
+        margin: 4px 0 12px;
+      }
+      .dayDetail details {
+        border-top: 1px solid var(--line);
+      }
+      .dayDetail summary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 16px;
+        align-items: baseline;
+        padding: 13px 0;
+        cursor: pointer;
+        list-style: none;
+      }
+      .dayDetail summary::-webkit-details-marker {
+        display: none;
+      }
+      .dayDetail summary::before {
+        content: '';
+        width: 7px;
+        height: 7px;
+        border: solid var(--soft);
+        border-width: 0 2px 2px 0;
+        transform: rotate(-45deg);
+        align-self: center;
+      }
+      .dayDetail details[open] > summary::before {
+        transform: rotate(45deg);
+      }
+      .dayDetail summary small {
+        flex: 1 1 180px;
+      }
+      .dayDetail :is(ol, ul) {
+        list-style: none;
+        margin: 0;
+        padding: 0 0 12px;
+      }
+      .dayDetail ol li {
+        display: grid;
+        grid-template-columns: 3.2em minmax(0, 1fr) auto;
+        gap: 2px 12px;
+        padding: 8px 0;
+        align-items: baseline;
+      }
+      .dayDetail ol b {
+        font-weight: 500;
+        overflow-wrap: anywhere;
+      }
+      .dayDetail ol span {
+        white-space: nowrap;
+      }
+      .dayDetail .miss {
+        color: var(--warn);
+      }
+      .dayDetail .learnt {
+        padding-bottom: 14px;
+      }
+      .dayDetail .rise {
+        border-top: 1px solid var(--line);
+        padding: 13px 0;
+      }
+      .dayDetail .won {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+        gap: 8px 24px;
+      }
+      .dayDetail .won li {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        align-items: baseline;
+      }
+      @media (max-width: 480px) {
+        .dayDetail {
+          padding: 18px;
+        }
+        .dayDetail ol span {
+          grid-column: 2;
+        }
+        .dayDetail .proj summary {
+          display: grid;
+          grid-template-columns: auto minmax(0, 1fr) auto;
+        }
+        .dayDetail .proj summary small {
+          grid-area: 2/2/3/4;
+        }
+        .dayDetail .proj summary > span {
+          grid-area: 1/3;
+        }
+      }
+      .heatfoot {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px 24px;
+        margin-top: 12px;
+        color: var(--soft);
+        font-size: 15px;
+      }
+      /* The key: each fire's shape and name, then what it means (shyden-labs/hands-on#108). */
+      .scale {
+        flex-basis: 100%;
+        font-size: 14px;
+      }
+      .scale .heat {
+        display: grid;
+        grid-template: none / repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+        grid-auto-flow: row;
+        grid-auto-columns: auto;
+        gap: 10px 24px;
+        width: auto;
+        margin: 0;
+      }
+      .scale dt {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--ink);
+        font-weight: 650;
+      }
+      .scale dd {
+        margin: 2px 0 0 23px;
+        color: var(--soft);
+        line-height: 1.45;
+      }
+      .scale i {
+        flex: none;
+        width: 15px;
+        height: 15px;
+        border-radius: 4px;
+        background: var(--line);
+      }
+      .case {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+        margin-top: 16px;
+      }
+      /* The badges of one section of the medals, opened by its name (shyden-labs/hands-on#43). */
+      .badgebox {
+        margin-top: 16px;
+      }
+      .badgebox h3 {
+        margin: 0;
+        font-size: 20px;
+      }
+      .badgebox .tally {
+        margin: 0;
+        color: var(--soft);
+        font-weight: 400;
+      }
+      .emblem {
+        display: grid;
+        grid-row: span 4;
+        grid-template-rows: subgrid;
+        row-gap: 0;
+        justify-items: center;
+        text-align: center;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 22px 16px 18px;
+      }
+      .emblem.worn {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 1px var(--accent);
+      }
+      .emblem img {
+        width: 124px;
+        height: 124px;
+        margin-bottom: 12px;
+        transition: transform 0.2s;
+      }
+      .emblem.on:hover img {
+        transform: scale(1.06);
+      }
+      .emblem:not(.on) img {
+        filter: grayscale(1) brightness(0.75);
+        opacity: 0.38;
+      }
+      .emblem p {
+        color: var(--soft);
+        font-size: 15px;
+        line-height: 1.4;
+        margin-top: 4px;
+        text-wrap: balance;
+      }
+      .foot {
+        align-self: end;
+        width: 100%;
+        max-width: 170px;
+        height: 44px;
+        margin-top: 16px;
+        display: grid;
+        align-content: center;
+        gap: 7px;
+        color: var(--soft);
+        font-size: 14px;
+      }
+      .foot .bar {
+        height: 6px;
+      }
+      .emblem button {
+        font: inherit;
+        font-size: 16px;
+        width: 100%;
+        height: 44px;
+        border-radius: 99px;
+        border: 1px solid var(--accent);
+        background: none;
+        color: var(--accent);
+        cursor: pointer;
+      }
+      .emblem.worn button {
+        background: var(--accent);
+        color: var(--on);
+        font-weight: 650;
+      }
+      #badgeSaid {
+        color: var(--soft);
+        margin-top: 16px;
+      }
+      .head .lead {
+        margin: 0;
+      }
+      .newtag {
+        position: absolute;
+        top: -7px;
+        right: -9px;
+        background: #ff7aa8;
+        color: #2b0014;
+        font:
+          800 11px/1 'Instrument Sans',
+          system-ui,
+          sans-serif;
+        border-radius: 99px;
+        padding: 3px 6px;
+        box-shadow: 0 0 0 2px var(--surface);
+      }
+      .track header .new {
+        margin-left: 8px;
+      }
+      .key {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 20px;
+        margin-top: 36px;
+        font-size: 14px;
+        color: var(--soft);
+      }
+      .key span {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .key i {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--m);
+      }
+      :focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+      }
+      .work {
+        list-style: none;
+        margin: 20px 0 0;
+        padding: 4px 24px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+      }
+      .work li {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 9.5em 4.5em;
+        gap: 4px 20px;
+        align-items: center;
+        padding: 15px 0;
+      }
+      .work li + li {
+        border-top: 1px solid var(--line);
+      }
+      .work b {
+        font-weight: 650;
+        display: block;
+        line-height: 1.35;
+      }
+      .work span {
+        color: var(--soft);
+        font-size: 15px;
+      }
+      .work .lv,
+      .work .gain {
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .work .gain {
+        text-align: right;
+        font-weight: 650;
+        color: var(--ink);
+      }
+      .work .up {
+        color: light-dark(#0b7a3b, #3ddc84);
+      }
+      .work .down,
+      .work .miss {
+        color: var(--warn);
+      }
+      @media (max-width: 600px) {
+        .work {
+          padding: 2px 18px;
+        }
+        .work li {
+          grid-template-columns: minmax(0, 1fr) auto;
+        }
+        .work li > div {
+          grid-column: 1/-1;
+        }
+      }
+      .empty {
+        border: 1px dashed var(--dim);
+        border-radius: 18px;
+        padding: 26px;
+        color: var(--soft);
+        margin-top: 20px;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        color: var(--soft);
+      }
+      /* Sign out looks like the link it replaces, and is a button because it does something (shyden-labs/hands-on#185). */
+      .linkish {
+        font: inherit;
+        color: var(--accent);
+        background: none;
+        border: 0;
+        padding: 0;
+        text-decoration: underline;
+        cursor: pointer;
+      }
+      @media (max-width: 760px) {
+        .top,
+        .rules {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .burn {
+          grid-template-columns: minmax(0, 1fr) auto;
+          padding: 20px;
+          gap: 18px 12px;
+        }
+        .burn > :nth-child(2) {
+          order: 3;
+          grid-column: 1/-1;
+        }
+        .sides {
+          grid-column: 1/-1;
+          order: 4;
+          gap: 20px;
+          justify-content: space-between;
+        }
+      }
+
+      @media (max-width: 900px) {
+        .case {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 600px) {
+        :root {
+          --pip: 58px;
+        }
+        .track h4 {
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .rank {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 8px;
+        }
+        .rank > .metal {
+          justify-self: start;
+          margin-top: 0;
+        }
+        .rank .pips {
+          gap: 4px;
+        }
+        .prize .medal {
+          width: 108px;
+        }
+        .plat .medal {
+          width: 88px;
+        }
+        .case {
+          gap: 12px;
+        }
+        .emblem {
+          padding: 16px 10px 14px;
+        }
+        .emblem img {
+          width: 104px;
+          height: 104px;
+        }
+        .rows {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .shelf {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .stages {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .score {
+          gap: 16px;
+          padding: 16px;
+        }
+        .lvl {
+          width: 76px;
+          height: 76px;
+        }
+        .lvl b {
+          width: 64px;
+          height: 64px;
+          font-size: 30px;
+        }
+        .name strong {
+          font-size: 22px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="band sky" id="top">
+      <div class="top">
+        <div class="me">
+          <div class="faceWrap">
+            <div class="face" id="face">__PHOTO__</div>
+            <img id="worn" alt="" hidden />
+            <button type="button" class="faceEdit" id="open" aria-label="Change picture or badge" hidden>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+              </svg>
+            </button>
+          </div>
+          <div>
+            <h1 tabindex="-1">__NAME__</h1>
+            <p class="wearing" id="wearing" hidden></p>
+            __ABOUT__
+            <!-- Signing in, by the name it unlocks (shyden-labs/hands-on#185). -->
+            <div class="who" id="who">
+              <p id="signAsk" hidden>
+                Is this your page?
+                <button type="button" class="ghButton" id="signIn">
+                  <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" focusable="false">
+                    <path
+                      fill="currentColor"
+                      d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+                    /></svg
+                  >Sign in with GitHub
+                </button>
+              </p>
+              <p id="whoIs" hidden>
+                <img alt="" width="28" height="28" hidden />
+                <span>Signed in as <b id="whoName"></b></span>
+                <button type="button" class="linkish" id="signOut">Sign out</button>
+              </p>
+              <p id="wrongAcct" hidden>
+                <span id="wrongSaid"></span>
+                <button type="button" class="ghButton" id="signAs"></button>
+              </p>
+              <output id="signSaid" class="said" aria-live="polite"></output>
+            </div>
+          </div>
+          <div class="edit" id="edit" hidden>
+            <output id="said" class="said"></output>
+          </div>
+        </div>
+        <div class="score" id="score"></div>
+      </div>
+      <div class="fig"><svg id="climb" role="img" aria-label="The climb through the difficulties"></svg></div>
+      <details class="stagebox" id="stagebox">
+        <summary><span>What each stage means</span><span class="stagenow" id="stageNow"></span></summary>
+        <div class="stages" id="stages"></div>
+      </details>
+    </header>
+    <button type="button" class="toc-open" id="tocOpen" aria-expanded="false" aria-controls="toc">
+      <span aria-hidden="true">☰ </span>Sections
+    </button>
+    <div class="toc-scrim" id="tocScrim"></div>
+    <nav class="toc" id="toc" aria-label="On this page">
+      <div class="toc-head">
+        <p class="toc-title" aria-hidden="true">On this page</p>
+        <button type="button" class="toc-fold" id="tocFold" aria-expanded="true" aria-controls="tocList" aria-label="Sections menu">
+          «
+        </button>
+      </div>
+      <ul id="tocList">
+        <li><a href="#top">Top</a></li>
+        <li><a href="#streak">Streak</a></li>
+        <li><a href="#achievements">Medals</a></li>
+        <li><a href="#badges">Badges</a></li>
+        <li><a href="#levels">How the levels work</a></li>
+        <li><a href="#recent">Recent work</a></li>
+        <li><a href="#make">Make your own</a></li>
+      </ul>
+    </nav>
+    <button type="button" class="to-top" id="toTop" hidden>Back to top</button>
+    <main>
+      <section class="band" id="streak">
+        <h2>Streak</h2>
+        <p class="lead">
+          Three right answers make a day count. Every seven days in a row earn a freeze, which saves the streak when a day is missed.
+        </p>
+        <p class="lead">
+          Reaching the AI's usage limit never breaks the streak: those days are suspended. It doesn't mean stopping, either. Code written
+          without the AI is reviewed later and counts towards the day it was written.
+        </p>
+        <div class="burn" id="burn"></div>
+        <div class="slide">
+          <div class="heatbox"><div class="heat" id="heat"></div></div>
+        </div>
+        <div class="heatfoot">
+          <p id="heatSaid"></p>
+          <div class="scale" id="scale"></div>
+        </div>
+        <div class="dayDetail" id="dayDetail" hidden></div>
+      </section>
+      <section class="band" id="achievements">
+        <div class="head">
+          <h2>Medals</h2>
+          <fieldset class="seg" id="seg" aria-label="Which medals to show"></fieldset>
+        </div>
+        <div class="tally" id="tally"></div>
+        <i id="wallSeen"></i>
+        <div class="plat" id="plat"></div>
+        <div class="tabs slide"><nav class="nav" id="nav" aria-label="Kinds of medal"></nav></div>
+        <div class="panel" id="panel"></div>
+      </section>
+      <section class="band" id="badges">
+        <div class="head">
+          <h2>Badges</h2>
+          <p class="lead" id="badgeCount"></p>
+        </div>
+        <div id="case"></div>
+        <output id="badgeSaid" class="said"></output>
+      </section>
+      <section class="band" id="levels">
+        <h2>How the levels work</h2>
+        <p class="lead">
+          There are two. The coder level shows how far the journey has come. The difficulty, from 1 to 50, sets how much of the code is left
+          out, until only the request is given.
+        </p>
+        <div class="rules">
+          <div>
+            <h3>Coder level: only ever up</h3>
+            <p>
+              Correct code earns 10 XP times its difficulty; a step run by hand, such as a commit, earns 5. The optional check question
+              after a right answer earns its difficulty in XP, a tenth of the answer, and a wrong one costs nothing. XP raises the coder
+              level, which never drops and never ends. Each one takes more XP than the last.
+            </p>
+          </div>
+          <div>
+            <h3>Combo: right answers in a row</h3>
+            <p>
+              Each right answer in a row adds 2% to the XP of the next, up to 20%. A miss starts it again; days off don't. An answer that
+              had to be shown after a miss earns a tenth of the XP.
+            </p>
+          </div>
+          <div>
+            <h3>Difficulty: up and down</h3>
+            <p>
+              Three correct pieces at one difficulty move up to the next. A miss moves down one and starts the count again, so the challenge
+              always fits. It costs no XP.
+            </p>
+          </div>
+          <div>
+            <h3>Any working answer counts</h3>
+            <p>An answer doesn't have to match the expected one. If it does the job and follows good practice, it is a success.</p>
+          </div>
+        </div>
+      </section>
+      <section class="band" id="recent">
+        <h2>Recent work</h2>
+        <div id="log"></div>
+      </section>
+      <section class="band" id="make">
+        <h2>Make your own</h2>
+        <p class="lead">
+          This page is free and open source. A copy of it keeps its own levels, streak, medals and badges, and works with any AI coding
+          assistant.
+        </p>
+        <p>
+          Hands-On is a pre-release, so there may be bugs. Please
+          <a id="report" href="https://github.com/shyden-labs/hands-on/issues/new?template=bug.yml">report any bug</a>, with screenshots or
+          a video.
+        </p>
+        <p class="ctas">
+          <a class="cta" href="https://github.com/shyden-labs/hands-on/blob/main/docs/install.md">Get started</a>
+        </p>
+        <details class="paste" id="paste">
+          <summary>For an AI that reads no files</summary>
+          <p>
+            Paste these rules into the chat at the start of each session. Nothing is enforced this way, and it is untested: the AI follows
+            the rules only as far as it chooses to.
+          </p>
+          <button type="button" class="more" id="copyRules">Copy the rules</button> <span role="status" id="copied"></span>
+          <pre id="rules">__SKILL__</pre>
+        </details>
+      </section>
+    </main>
+    <dialog id="crop" aria-labelledby="cropTitle" closedby="none">
+      <h2 id="cropTitle">Your picture and badge</h2>
+      <label class="pick">Upload a picture<input type="file" id="file" accept="image/*" /></label>
+      <div class="stage2">
+        <canvas id="cut" width="512" height="512" tabindex="0" aria-label="Picture. Drag to move it, or use the arrow keys."></canvas>
+      </div>
+      <label class="knob"
+        ><span>Zoom</span><input type="range" id="zoom" min="1" max="5" step="0.01" value="1" /><output id="zoomOut"></output
+      ></label>
+      <label class="knob"
+        ><span>Straighten</span><input type="range" id="tilt" min="-45" max="45" step="0.5" value="0" /><output id="tiltOut"></output
+      ></label>
+      <div class="tools">
+        <button type="button" data-do="left">Rotate left</button><button type="button" data-do="right">Rotate right</button
+        ><button type="button" data-do="flip">Flip</button><button type="button" data-do="reset">Reset</button>
+      </div>
+      <output id="cropSaid" class="said"></output>
+      <div class="tools ends">
+        <button type="button" data-do="cancel">Cancel</button><button type="button" class="go" id="keep">Save picture</button>
+      </div>
+      <h3 id="wearTitle">Badge</h3>
+      <p class="wearHint">Pick one to wear. It saves at once.</p>
+      <div class="wearList" id="wearList" role="group" aria-labelledby="wearTitle"></div>
+      <output id="wearSaid" class="said"></output>
+    </dialog>
+    <dialog id="discard" role="alertdialog" aria-labelledby="discardTitle" aria-describedby="discardWhy" closedby="none">
+      <h2 id="discardTitle">Discard changes?</h2>
+      <p id="discardWhy">Your changes to the picture have not been saved.</p>
+      <div class="tools ends">
+        <button type="button" id="keepEditing">Keep editing</button><button type="button" class="go" id="discardGo">Discard</button>
+      </div>
+    </dialog>
+    <footer class="band">
+      <p>Made with care by <a href="https://shyden.co.uk">Shyden Labs</a>. Last updated <span id="updated"></span>.</p>
+      <p id="version" hidden></p>
+    </footer>
+    <script type="module">
+      {
+        const D = __DATA__,
+          $ = (id) => document.getElementById(id);
+        $('copyRules').onclick = async () => {
+          // A browser may refuse to copy (no permission, no focus); the visitor is told so, never left guessing
+          // (shyden-labs/hands-on#257).
+          try {
+            await navigator.clipboard.writeText($('rules').textContent);
+            $('copied').textContent = 'Copied';
+          } catch {
+            $('copied').textContent = 'The browser would not copy. Select the text below and copy it instead.';
+          }
+        };
+        /** One of two values; and the same, working out only the one that is wanted. */
+        const either = (test, yes, no) => (test ? yes : no),
+          eitherOf = (test, yes, no) => (test ? yes() : no());
+        /** What one result earned, short enough for Recent work's XP column: a wrong check question is no miss. */
+        const gained = (e) => {
+          if (e.ok) return `+${e.xp} XP`;
+          return either(e.kind === 'check', 'No XP', 'Missed');
+        };
+        /** What one result earned, as a day's list says it. A wrong check question is no miss: it costs nothing. */
+        const outcome = (e) => {
+          if (e.kind === 'check') return e.ok ? `Check question, +${e.xp} XP` : 'Check question, no XP';
+          if (!e.ok) return 'Missed';
+          return `${either(e.kind === 'action', 'By hand', 'Right')}, +${e.xp} XP`;
+        };
+        const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.codePointAt(0) + ';'),
+          num = (n) => n.toLocaleString('en-GB');
+        const day = (s) =>
+          new Date(s.slice(0, 10) + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        /* __STREAK__ */
+        // The version this page runs, and a bug link that fills it in with the system and the browser (shyden-labs/hands-on#154).
+        $('report').href = reportLink(D.version, { userAgent: navigator.userAgent, brands: navigator.userAgentData?.brands });
+        if (D.version) {
+          $('version').textContent = `This page runs Hands-On ${D.version}.`;
+          $('version').hidden = false;
+        }
+        const today = Date.parse(new Intl.DateTimeFormat('en-CA', { timeZone: D.zone }).format(new Date()) + 'T00:00Z') / 864e5,
+          S = streakOf(D.days, today, D.dayTarget, heldUntilChecked(D.held, D.built, today));
+        const pct = (a, b) => Math.max(0, Math.min(100, (a / b) * 100)),
+          r = D.coder;
+        const moved = [...D.entries].reverse().find((e) => e.after !== e.before),
+          rose = moved && moved.after > moved.before;
+        const move = moved
+          ? [
+              `<span class="move `,
+              either(rose, 'rose', 'fell'),
+              `" role="img" aria-label="`,
+              either(rose, 'went up', 'went down'),
+              ` last time" title="`,
+              eitherOf(
+                rose,
+                () => `Up from ${moved.before}`,
+                () => `Down from ${moved.before}`,
+              ),
+              `"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="`,
+              either(rose, 'M12 20V5M5 12l7-7 7 7', 'M12 4v15M5 12l7 7 7-7'),
+              `"/></svg></span>`,
+            ].join('')
+          : '';
+        $('score').innerHTML =
+          `<div class="lvl" aria-hidden="true"><b>${r.n}</b></div><div class="coder"><div class="name"><strong>Coder level ${r.n}</strong><span>${esc(r.title)}</span></div><div class="xpbar" role="progressbar" aria-label="XP to coder level ${r.n + 1}" aria-valuemin="0" aria-valuenow="${D.xp}" aria-valuemax="${r.next}"><i style="width:${pct(D.xp, r.next)}%"></i></div><div class="xpnum"><b>${num(D.xp)} / ${num(r.next)} XP</b><span>${num(r.next - D.xp)} XP to level ${r.n + 1}</span></div></div><div class="facts"><div><b>${D.level}${move}</b><span>Difficulty, of 50</span></div><div><b>${S.run}</b><span>Day streak</span></div><div><b>${D.unlocked}</b><span>Medals</span></div></div>`;
+        const svg = $('climb');
+        svg.setAttribute('aria-label', `Difficulty ${D.level} of 50 on a climbing line of stars`);
+        const draw = () => {
+          const W = svg.clientWidth,
+            H = svg.clientHeight;
+          if (!W) return;
+          let s = 7;
+          const rnd = () => {
+            s = (s * 16807) % 2147483647;
+            return s / 2147483647;
+          };
+          const pad = Math.max(26, W * 0.05),
+            P = D.levels.map((l, i) => {
+              const t = i / 49;
+              return [pad + (W - 2 * pad) * t, H * 0.84 - H * 0.64 * Math.pow(t, 0.85) + Math.sin(i * 1.15) * H * 0.045 * (1 - t * 0.5)];
+            });
+          const rib = (y, a, c) =>
+            `<path d="M0 ${H * y} C${W * 0.25} ${H * (y - a)} ${W * 0.45} ${H * (y + a)} ${W * 0.68} ${H * (y - a * 0.6)} S${W * 0.92} ${H * (y - a * 1.6)} ${W} ${H * (y - a)} V${H} C${W * 0.8} ${H * (y + 0.34)} ${W * 0.5} ${H * (y + 0.5)} 0 ${H} Z" fill="url(#${c})"/>`;
+          const g = (id, v) =>
+            `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(${v})"/><stop offset="1" stop-color="var(${v})" stop-opacity="0"/></linearGradient>`;
+          let o = `<defs>${g('a', '--ra')}${g('b', '--rb')}${g('c', '--rc')}</defs>${rib(0.46, 0.2, 'b')}${rib(0.58, 0.16, 'c')}${rib(0.72, 0.13, 'a')}`;
+          for (let i = 0; i < W / 9; i++)
+            o += `<circle cx="${rnd() * W}" cy="${rnd() * H * 0.8}" r="${0.5 + rnd()}" fill="var(--ink)" opacity="${0.12 + rnd() * 0.4}"/>`;
+          const line = (a) => a.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+          // The steps still to come, and their line, are drawn in the text's own colour: at least 3:1 against every band of
+          // the sky in light and dark, where --dim was 1.3:1 (WCAG 2.2 1.4.11; shyden-labs/hands-on#150).
+          o += `<path d="${line(P)}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round"/><path d="${line(P.slice(0, D.level))}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>`;
+          P.forEach((p, i) => {
+            const n = i + 1,
+              on = n <= D.level,
+              big = n % 5 === 0 || n === 1,
+              R = (big ? 5.5 : 3) * (W < 520 ? 0.75 : 1);
+            if (n === D.level) o += `<circle class="halo" cx="${p[0]}" cy="${p[1]}" r="16" fill="var(--accent)" opacity=".28"/>`;
+            o += `<circle cx="${p[0]}" cy="${p[1]}" r="${n === D.level ? 7 : R}" fill="${on ? 'var(--accent)' : 'var(--bg)'}" stroke="${on ? 'var(--accent)' : 'var(--ink)'}" stroke-width="1.5"/>`;
+          });
+          const h = P[D.level - 1],
+            far = D.level > 40;
+          o += `<text x="${Math.max(16, h[0] - (far ? -8 : 8))}" y="${Math.min(H - 14, h[1] + 38)}" text-anchor="${far ? 'end' : 'start'}">Difficulty ${D.level}: ${esc(D.levels[D.level - 1].stage)}</text>`;
+          if (!far) o += `<text x="${P[49][0]}" y="${P[49][1] - 18}" text-anchor="end">Difficulty 50: Architect</text>`;
+          svg.innerHTML = o;
+        };
+        const ro = new ResizeObserver(draw);
+        ro.observe(svg);
+        const doneToday = D.days[today] || 0,
+          fire = doneToday >= D.dayTarget ? 'lit' : String(doneToday),
+          FIRE =
+            '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd24a"/><stop offset=".55" stop-color="#ff7a2a"/><stop offset="1" stop-color="#f0362b"/></linearGradient></defs><path d="M34 3c3 12 18 18 18 35a20 20 0 0 1-40 0c0-9 5-14 9-19 1 6 3 9 7 10 1-9-1-17 6-26z" fill="url(#fl)"/><path d="M33 31c2 6 9 9 9 17a10 10 0 0 1-20 0c0-5 3-8 5-10 1 3 2 4 4 5 1-4 0-8 2-12z" fill="#fff1b8"/></svg>';
+        const LOGS =
+          '<g fill="#7a4a24"><rect x="10" y="54" width="44" height="7" rx="3.5" transform="rotate(-12 32 57)"/><rect x="10" y="54" width="44" height="7" rx="3.5" transform="rotate(12 32 57)"/></g>';
+        const SPARK = '<circle class="spark" cx="32" cy="48" r="4" fill="#ffd24a"/>';
+        const fireArt = FIRE.replace('<path ', '<g class="blaze"><path ').replace('</svg>', '</g>' + LOGS + SPARK + '</svg>');
+        $('burn').innerHTML = [
+          `<div class="flame`,
+          S.run ? '' : ' out',
+          `" data-fire="`,
+          fire,
+          `">`,
+          fireArt,
+          `<div><b>`,
+          S.run,
+          `</b>`,
+          fire === 'lit' ? `<span>${S.run === 1 ? 'day' : 'days'} in a row</span>` : '<span class="today"></span>',
+          `</div></div><div><div class="goal">`,
+          Array.from({ length: D.dayTarget }, (_, i) => `<i class="${i < doneToday ? 'on' : ''}"></i>`).join(''),
+          `</div><small${either(fire !== 'lit', ' hidden', '')}>`,
+          doneToday >= D.dayTarget ? `Today counts: ${doneToday} right` : `${doneToday} of ${D.dayTarget} right today`,
+          `</small></div><div class="sides"><div><b>`,
+          S.best,
+          `</b><small>Longest</small></div><div><b>`,
+          S.freezes,
+          ` / 2</b><small>Freezes</small></div><div id="combo"><b>`,
+          D.combo,
+          `</b><small>Combo, +`,
+          D.bonus,
+          `% XP next</small></div></div>`,
+        ].join('');
+        /* Until today's fire is lit, the line beside it says how far it has to go, and from 6 pm how long is left. */
+        const warn = () => {
+          const status = document.querySelector('.flame .today');
+          if (!status) return;
+          const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: D.zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+            .format(new Date())
+            .split(':')
+            .map(Number);
+          const left = 24 * 60 - (h * 60 + m);
+          const hours = Math.floor(left / 60);
+          const time =
+            left <= 60
+              ? ` · Only ${left} minute${left === 1 ? '' : 's'} left`
+              : h >= 18
+                ? ` · Only ${hours} hour${hours === 1 ? '' : 's'} left`
+                : '';
+          status.textContent = `${doneToday} of ${D.dayTarget} right · ${D.dayTarget - doneToday} more to light today's fire${time}`;
+          status.classList.toggle('last-hour', left <= 60);
+        };
+        warn();
+        setInterval(warn, 60_000);
+        const dayOf = (e) => Date.parse(e.at.slice(0, 10) + 'T00:00Z') / 864e5;
+        {
+          const WEEKS = 53,
+            begin = today - ((today + 3) % 7) - (WEEKS - 1) * 7,
+            ice = new Set(S.frozen),
+            held = new Set(S.held),
+            when = (n) => new Date(n * 864e5),
+            say = (n, o) => when(n).toLocaleDateString('en-GB', { timeZone: 'UTC', ...o });
+          const first = Math.min(today, ...D.entries.map(dayOf)),
+            fire = (n) => {
+              const k = D.days[n] || 0;
+              if (ice.has(n)) return 'ice';
+              if (held.has(n)) return 'held';
+              if (k >= D.dayTarget) return 'lit';
+              if (k) return 'glow';
+              return either(n >= first && n < today, 'ashes', '');
+            },
+            heat = (n) => Math.min(3, Math.floor((D.days[n] || 0) / D.dayTarget)),
+            HEATS = ['lit fire', 'bright fire', 'blazing fire'];
+          // A month's name heads the week that holds its 1st, as GitHub's contribution graph does, so this month is named
+          // over its own fires and a month only partly in view at the far left is not (shyden-labs/hands-on#144). A 1st in
+          // the last week is named one week earlier, where the name still fits.
+          const names = new Map();
+          for (let w = 0; w < WEEKS; w++)
+            for (let d = 0; d < 7; d++)
+              if (say(begin + w * 7 + d, { day: 'numeric' }) === '1')
+                names.set(Math.min(w, WEEKS - 2), say(begin + w * 7 + d, { month: 'short' }));
+          let h = '<span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span></span>';
+          for (let w = 0; w < WEEKS; w++) {
+            h += `<span>${names.get(w) || ''}</span>`;
+            for (let d = 0; d < 7; d++) {
+              const n = begin + w * 7 + d;
+              h +=
+                n > today
+                  ? '<span></span>'
+                  : `<button type="button" class="${fire(n)}${either(n === today, ' now', '')}"${either(fire(n) === 'lit', ` data-heat="${heat(n)}"`, '')} data-n="${n}"></button>`;
+            }
+          }
+          $('heat').innerHTML = h;
+          $('heat').style.gridTemplateColumns = '34px';
+          $('heat').setAttribute('role', 'group');
+          const total = Object.entries(D.days).reduce((t, [n, c]) => t + (n >= begin ? c : 0), 0),
+            summary = `${num(total)} right ${total === 1 ? 'answer' : 'answers'} in the last year`;
+          $('heat').setAttribute('aria-label', summary);
+          $('heatSaid').textContent = summary;
+          const box = $('heat'),
+            squares = [...box.querySelectorAll('[data-n]')],
+            long = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+          let sel = null,
+            stop = squares.at(-1);
+          const result = (n) => {
+            const k = D.days[n] || 0;
+            if (k) return `${k} right${k >= D.dayTarget ? ', so the day counts' : ''}`;
+            return D.entries.some((e) => dayOf(e) === n) ? 'none right' : 'nothing';
+          };
+          const named = { lit: 'lit fire', ice: 'fire in ice', held: 'paused fire', ashes: 'cold ashes', glow: 'small glow' };
+          const about = (n) => {
+            let was = result(n);
+            if (held.has(n)) was = `suspended, ${D.held[n] === 'checked' ? 'and checked' : 'not checked yet'}, so the streak is safe`;
+            if (ice.has(n)) was = 'saved by a freeze';
+            if (fire(n) === 'ashes') was = 'missed';
+            if (fire(n) === 'glow') was += ', not enough to count';
+            const name = fire(n) === 'lit' ? HEATS[heat(n) - 1] : named[fire(n)];
+            return `${say(n, long)}: ${fire(n) ? `${name}, ` : ''}${was}`;
+          };
+          for (const b of squares) {
+            b.tabIndex = b === stop ? 0 : -1;
+            b.setAttribute('aria-label', about(+b.dataset.n));
+            b.setAttribute('aria-pressed', 'false');
+          }
+          const tell = (c) => {
+            $('heatSaid').textContent = c ? about(+c.dataset.n) : summary;
+          };
+          const plural = (n, one, many) => `${num(n)} ${n === 1 ? one : many}`,
+            sums = (s) =>
+              [
+                `${num(s.right)} right`,
+                s.missed && `${num(s.missed)} missed`,
+                s.up && `difficulty up ${plural(s.up, 'time', 'times')}`,
+                s.down && `down ${plural(s.down, 'time', 'times')}`,
+              ]
+                .filter(Boolean)
+                .join(', ');
+          const open = (n) => {
+            const list = D.entries.filter((e) => dayOf(e) === n),
+              out = $('dayDetail');
+            out.hidden = !list.length;
+            if (!list.length) {
+              out.innerHTML = '';
+              return;
+            }
+            const { projects, total: t } = dayDetail(list),
+              learnt = (p) =>
+                [
+                  p.languages.length && `Languages: ${p.languages.map(esc).join(', ')}.`,
+                  p.topics.length && `Skills: ${p.topics.map((x) => esc(D.topics[x] ?? x)).join(', ')}.`,
+                ]
+                  .filter(Boolean)
+                  .join(' ');
+            out.innerHTML = [
+              `<h3>`,
+              say(n, long),
+              `</h3><p class="dayTotal"><small>`,
+              sums(t),
+              `</small> <b>+`,
+              num(t.xp),
+              ` XP</b></p>`,
+              projects
+                .map((p) =>
+                  [
+                    `<details class="proj"><summary><b>`,
+                    esc(p.name),
+                    `</b><small>`,
+                    sums(p),
+                    `</small><span>+`,
+                    num(p.xp),
+                    ` XP</span></summary><ol>`,
+                    p.pieces
+                      .map((e) =>
+                        [
+                          `<li><small>`,
+                          esc(e.at.slice(11)),
+                          `</small><b>`,
+                          esc(e.title),
+                          `</b><span`,
+                          e.ok || e.kind === 'check' ? '' : ' class="miss"',
+                          `>`,
+                          outcome(e),
+                          `</span></li>`,
+                        ].join(''),
+                      )
+                      .join(''),
+                    `</ol>`,
+                    learnt(p) ? `<p class="learnt">${learnt(p)}</p>` : '',
+                    `</details>`,
+                  ].join(''),
+                )
+                .join(''),
+              t.coderTo > t.coderFrom ? `<p class="rise">Coder level ${t.coderFrom} to ${t.coderTo}</p>` : '',
+              t.medals.length
+                ? [
+                    `<details class="wonBox"><summary><b>`,
+                    plural(t.medals.length, 'medal', 'medals'),
+                    ` won</b></summary><ul class="won">`,
+                    t.medals
+                      .map((x) => {
+                        const [, name, grade] = /^(.*) \((\w+)\)$/.exec(x);
+                        return `<li><span>${esc(name)}</span>${pill(GRADES.indexOf(grade))}</li>`;
+                      })
+                      .join(''),
+                    `</ul></details>`,
+                  ].join('')
+                : '',
+            ].join('');
+          };
+          const go = (b) => {
+            if (!b) return;
+            stop.tabIndex = -1;
+            stop = b;
+            b.tabIndex = 0;
+            b.focus();
+            tell(b);
+          };
+          const press = (c) => {
+            sel?.setAttribute('aria-pressed', 'false');
+            const same = sel === c;
+            sel = same ? null : c;
+            if (sel) sel.setAttribute('aria-pressed', 'true');
+            stop.tabIndex = -1;
+            stop = c;
+            c.tabIndex = 0;
+            tell(c);
+            if (same) open(-1);
+            else open(+c.dataset.n);
+          };
+          box.onclick = (e) => {
+            const c = e.target.closest('[data-n]');
+            if (c) press(c);
+          };
+          box.onmouseover = (e) => {
+            const c = e.target.closest('[data-n]');
+            if (c) tell(c);
+          };
+          box.onmouseleave = () => tell(sel);
+          box.onkeydown = (e) => {
+            const step = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }[e.key];
+            if (!step) return;
+            e.preventDefault();
+            go(squares[squares.indexOf(stop) + step]);
+          };
+          /* What each fire means for the day and for the streak, in plain words (shyden-labs/hands-on#108), with the
+             numbers from this page's daily target; streakOf in game/engine.ts is what they describe. */
+          const t = D.dayTarget,
+            means = {
+              lit: [
+                `${t} to ${2 * t - 1} right: the day counts towards the streak.`,
+                `${2 * t} to ${3 * t - 1} right: twice what a day needs.`,
+                `${3 * t} or more right: three times what a day needs.`,
+              ],
+              ice: 'The day did not count, but a freeze covered it, so the streak carried on.',
+              held: "The AI's usage limit was reached, or the day is still to be checked: the streak is kept safe.",
+              ashes: 'No right answers, and no freeze left to cover the day: a streak running into it ended here.',
+              glow: `Some right, but fewer than the ${t} a day needs: the day does not count, and like cold ashes it ends a streak unless a freeze covers it.`,
+            };
+          $('scale').innerHTML =
+            '<dl class="heat">' +
+            Object.entries(named)
+              .flatMap(([kind, name]) =>
+                kind === 'lit' ? HEATS.map((h, i) => [`lit" data-heat="${i + 1}`, h, means.lit[i]]) : [[kind, name, means[kind]]],
+              )
+              .map(
+                ([kind, name, meaning]) =>
+                  `<div><dt><i class="${kind}"></i>${name[0].toUpperCase()}${name.slice(1)}</dt><dd>${meaning}</dd></div>`,
+              )
+              .join('') +
+            '</dl>';
+          box.parentElement.scrollLeft = box.parentElement.scrollWidth;
+        }
+        $('stageNow').textContent = `Now: ${D.levels[D.level - 1].stage}, difficulty ${D.level}`;
+        $('stages').innerHTML = [...new Set(D.levels.map((l) => l.stage))]
+          .map((st) => {
+            const L = D.levels.filter((l) => l.stage === st),
+              here = L.some((l) => l.n === D.level);
+            return [
+              `<div class="stage`,
+              here ? ' here' : '',
+              `"><h3>`,
+              esc(st),
+              `</h3><p>`,
+              esc(L[0].about),
+              `</p><ol>`,
+              L.map((l) =>
+                [
+                  `<li class="`,
+                  l.n === D.level ? 'now' : either(l.n < D.level, 'done', ''),
+                  `"><b>`,
+                  l.n,
+                  `</b><span>`,
+                  esc(l.step),
+                  `</span><span>`,
+                  l.n === D.level ? `Now, ${D.here} of ${D.toMoveUp} right` : either(l.n === 50, 'The top', ''),
+                  `</span></li>`,
+                ].join(''),
+              ).join(''),
+              `</ol></div>`,
+            ].join('');
+          })
+          .join('');
+        const ICONS = {
+          Hidden: 'M3 12q9-13 18 0q-9 13-18 0zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z',
+          Overview: 'M8 4h8v5a4 4 0 0 1-8 0zM8 5H4v1a4 4 0 0 0 4 4M16 5h4v1a4 4 0 0 1-4 4M12 13v4M8 20h8M10 17h4v3h-4z',
+          Milestones: 'M6 21V4M6 4h12l-3 4 3 4H6',
+          Difficulty: 'M3 19 9.5 7l4 7 2.5-4 5 9z',
+          'Coder level': 'M6 12l6-6 6 6M6 18l6-6 6 6',
+          Mastery: 'M12 14a5 5 0 1 0 0-10a5 5 0 0 0 0 10zM9 13l-2 8 5-3 5 3-2-8',
+          XP: 'M13 3 5 14h6l-1 7 8-11h-6z',
+          Streaks: 'M12 3c1 4 5 5.500 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .5 1.500 1 2 2 2 0-3-1-5 1-8z',
+          Runs: 'M12 3a9 9 0 1 0 9 9M12 7.500a4.500 4.500 0 1 0 4.500 4.500M12 12l8-8M17 4v3h3',
+          Collections: 'M8 4h8v5a4 4 0 0 1-8 0zM8 5H4v1a4 4 0 0 0 4 4M16 5h4v1a4 4 0 0 1-4 4M12 13v4M8 20h8M10 17h4v3h-4z',
+          Habits: 'M4 12a8 8 0 1 1 2.500 5.800M4 20v-5h5M12 8v4l3 2',
+          Output: 'M4 6h16M4 10h10M4 14h16M4 18h8',
+          Comebacks: 'M4 9h10a5 5 0 0 1 0 10H9M4 9l4-4M4 9l4 4',
+          'Own way': 'M12 21v-8M12 13 5 6M12 13l7-7M5 10V6h4M19 10V6h-4',
+          'Beyond the code': 'M4 5h16v14H4zM8 10l3 2.500L8 15M13 15h3',
+          'Play style': 'M13 2 4 14h7l-1 8 9-12h-7z',
+          Surprises: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7C8 7 6 3 9 3s3 4 3 4 0-4 3-4 1 4-3 4z',
+          Languages: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14',
+          Projects: 'M3 7a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z',
+          Skills: 'M14 6a4 4 0 0 1 5 5l2 2-2.500 2.500L16 13l-7.500 7.500a2 2 0 0 1-3-3L13 10z',
+          Calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+        };
+        const icon = (g) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[g] || ICONS.Milestones}"/></svg>`;
+        // A medal's metal is its grade.
+        const GRADES = ['bronze', 'silver', 'gold', 'platinum'],
+          METALS = ['Bronze', 'Silver', 'Gold', 'Platinum'];
+        const tier = (a) => GRADES.indexOf(a.grade),
+          pill = (t) => `<span class="metal t${t}">${METALS[t]}</span>`;
+        // A medal: its picture in enamel, framed in its metal (bronze plain, silver scalloped, gold a star, platinum rayed),
+        // with its number on a plaque. One not won yet keeps its metal, with the picture in shadow.
+        const METAL = [
+            ['#f6b98c', '#b8652d', '#6b3110', '#1f0c00'],
+            ['#ffffff', '#b9c4d4', '#6f7c92', '#141c2c'],
+            ['#fff3b8', '#fcc419', '#b87a00', '#332100'],
+            ['#e9fbff', '#b9a6ff', '#6fd8d8', '#141a3c'],
+          ],
+          drawn = new Map();
+        const ring = (n, a, b) =>
+          Array.from({ length: n * 2 }, (_, i) => {
+            const r = i % 2 ? b : a,
+              t = -Math.PI / 2 + (Math.PI / n) * i;
+            return (50 + r * Math.cos(t)).toFixed(1) + ',' + (50 + r * Math.sin(t)).toFixed(1);
+          }).join(' ');
+        const medalArt = (a, label) => {
+          const key = a.id + (a.on ? 1 : 0);
+          if (drawn.has(key)) return drawn.get(key);
+          const t = GRADES.indexOf(a.grade),
+            [hi, m, lo, ink] = METAL[t],
+            [c1, c2, pic] = D.art[a.art.key],
+            on = !!a.on,
+            word = pic.replace('>T</text>', `>${a.art.word ?? ''}</text>`),
+            w = Math.max(30, label.length * 9 + 13);
+          const frame = [
+            `<circle cx="50" cy="50" r="46" fill="url(#m)"/><circle cx="50" cy="50" r="41.500" fill="none" stroke="${lo}" stroke-width="1.500" stroke-dasharray="1.500 4"/>`,
+            Array.from(
+              { length: 18 },
+              (_, i) =>
+                `<circle cx="${(50 + 41 * Math.cos((i * Math.PI) / 9)).toFixed(1)}" cy="${(50 + 41 * Math.sin((i * Math.PI) / 9)).toFixed(1)}" r="7" fill="url(#m)"/>`,
+            ).join('') + '<circle cx="50" cy="50" r="42" fill="url(#m)"/>',
+            `<polygon points="${ring(12, 49, 40)}" fill="url(#m)" stroke="${lo}" stroke-width="1" stroke-linejoin="round"/><circle cx="50" cy="50" r="40" fill="url(#m)"/>`,
+            `<polygon points="${ring(24, 50, 40)}" fill="url(#m)"/><circle cx="50" cy="50" r="41" fill="url(#m)"/>`,
+          ][t];
+          const svg = [
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 107"><defs><linearGradient id="m" gradientUnits="userSpaceOnUse" x1="14" y1="8" x2="86" y2="96"><stop offset="0" stop-color="`,
+            hi,
+            `"/><stop offset=".42" stop-color="`,
+            m,
+            `"/><stop offset=".58" stop-color="`,
+            hi,
+            `"/><stop offset="1" stop-color="`,
+            lo,
+            `"/></linearGradient><radialGradient id="e" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="`,
+            on ? c1 : '#3b4456',
+            `"/><stop offset="1" stop-color="`,
+            on ? c2 : '#141924',
+            `"/></radialGradient><clipPath id="k"><circle cx="50" cy="50" r="34"/></clipPath><filter id="d" x="-20%" y="-20%" width="140%" height="140%">`,
+            on ? '' : '<feColorMatrix type="saturate" values="0"/>',
+            `<feDropShadow dx="0" dy="1.500" stdDeviation="1.200" flood-color="#000" flood-opacity=".5"/></filter></defs><g`,
+            on ? '' : ' opacity=".82"',
+            `>`,
+            frame,
+            `</g><circle cx="50" cy="50" r="36" fill="`,
+            lo,
+            `"/><circle cx="50" cy="50" r="34.500" fill="url(#e)"/><g clip-path="url(#k)"><g filter="url(#d)"`,
+            on ? '' : ' opacity=".4"',
+            `>`,
+            word,
+            `</g><ellipse cx="50" cy="24" rx="30" ry="17" fill="#fff" opacity="`,
+            on ? 0.2 : 0.07,
+            `"/></g>`,
+            label
+              ? `<rect x="${50 - w / 2}" y="80" width="${w}" height="25" rx="8" fill="url(#m)" stroke="${lo}" stroke-width="1.500"/><text x="50" y="98" font-family="system-ui,-apple-system,sans-serif" font-size="17" font-weight="800" text-anchor="middle" fill="${ink}">${label}</text>`
+              : '',
+            `</svg>`,
+          ].join('');
+          const url = 'data:image/svg+xml,' + encodeURIComponent(svg);
+          drawn.set(key, url);
+          return url;
+        };
+        const medal = (a, label = '') =>
+          `<img class="pic" alt="" width="100" height="107" src="${medalArt(a, esc(String(label).replace('<br>', ' ')))}">`;
+        const A = D.achievements,
+          left = (a) => a.have / a.goal,
+          sum = (a) => (a.on ? `Won ${day(a.on)}` : `${num(a.have)} of ${num(a.goal)}`);
+        const row = (a) =>
+          [
+            `<li class="`,
+            a.on ? 'got' : '',
+            `"><div class="medal">`,
+            medal(a, labelOf(a)),
+            `</div><div><b>`,
+            esc(a.name),
+            pill(tier(a)),
+            `</b><span>`,
+            esc(a.what),
+            `</span>`,
+            a.on
+              ? `<div class="prog"><div>${sum(a)}</div></div>`
+              : eitherOf(
+                  a.goal > 1,
+                  () => `<div class="prog"><div class="bar"><i style="width:${pct(a.have, a.goal)}%"></i></div><div>${sum(a)}</div></div>`,
+                  () => '',
+                ),
+            `</div></li>`,
+          ].join('');
+        const SECTIONS = ['Overview', 'Progress', 'Streaks', 'Craft', 'Languages', 'Skills', 'Calendar', 'Hidden'];
+        const FACES = {
+          Overview: 'Overview',
+          Progress: 'Difficulty',
+          Streaks: 'Streaks',
+          Craft: 'Output',
+          Languages: 'Languages',
+          Skills: 'Skills',
+          Calendar: 'Calendar',
+          Hidden: 'Hidden',
+        };
+        const short = (n) => (n >= 1000 ? n / 1000 + 'k' : n),
+          labelOf = (a) => a.label ?? short(a.goal),
+          cardOf = (a) => a.card;
+        const tracksIn = (sec) => {
+          const T = new Map();
+          for (const a of A)
+            if (a.tab === sec) {
+              T.has(a.card) || T.set(a.card, []);
+              T.get(a.card).push(a);
+            }
+          return T;
+        };
+        let keepSeen = () => {};
+        const news = new Set(),
+          mark = (n) => (n ? `<span class="new">${n} new</span>` : '');
+        const chosen = {};
+        let pick = 'Overview',
+          want = 'All';
+        try {
+          const w = localStorage.getItem('achievements-shown');
+          if (['All', 'To do', 'Completed'].includes(w)) want = w;
+        } catch {}
+        const fits = (a) => want === 'All' || (want === 'Completed') === !!a.on;
+        // Every card is the same: ten bronze, four silver and one gold, then the one that is picked.
+        const track = (k, L) => {
+          const S = L.filter(fits);
+          if (!S.length) return '';
+          const n = L.filter((a) => a.on).length,
+            next = L.find((a) => !a.on);
+          const sel = S.find((a) => a.id === chosen[k]),
+            box = `about-${String(k).replace(/[^\w-]+/g, '-')}`;
+          const pip = (a) =>
+            fits(a)
+              ? `<button type="button" class="medal t${tier(a)}${eitherOf(
+                  a.on,
+                  () => ' got',
+                  () => either(a.have && a === next, ' next', ''),
+                )}${either(news.has(a.id), ' fresh', '')}" data-k="${esc(k)}" data-id="${esc(a.id)}" aria-expanded="${a === sel}" aria-controls="${box}" aria-label="${esc(a.name)}, ${a.grade}, ${either(a.on, 'won', 'not won yet')}${either(news.has(a.id), ', new', '')}">${medal(a, labelOf(a))}${either(news.has(a.id), '<i class="newtag">NEW</i>', '')}</button>`
+              : '<i class="hole"></i>';
+          // The pressed medal's details, put straight after it; show() then moves them to the end of its line.
+          const details = sel
+            ? [
+                `<div class="about" id="${box}" role="region" aria-label="${esc(sel.name)}, details"><div class="which"><b>`,
+                esc(sel.name),
+                `</b>`,
+                pill(tier(sel)),
+                news.has(sel.id) ? '<span class="new">NEW</span>' : '',
+                `</div><p>`,
+                esc(sel.what),
+                `</p>`,
+                sel.on || sel.goal === 1
+                  ? `<div class="prog"><div>${eitherOf(
+                      sel.on,
+                      () => sum(sel),
+                      () => 'Not won yet',
+                    )}</div></div>`
+                  : `<div class="prog"><div class="bar"><i style="width:${pct(sel.have, sel.goal)}%"></i></div><div>${sum(sel)}</div></div>`,
+                `</div>`,
+              ].join('')
+            : '';
+          return [
+            `<article class="track`,
+            n === L.length ? ' done' : '',
+            `"><header>`,
+            icon(L[0].group),
+            `<h4>`,
+            esc(L[0].title),
+            mark(L.filter((a) => news.has(a.id)).length),
+            `</h4><span>`,
+            n,
+            ` of `,
+            L.length,
+            `</span></header><div class="ranks">`,
+            [0, 1, 2]
+              .map(
+                (t) =>
+                  `<div class="rank">${pill(t)}<div class="pips">${L.filter((a) => tier(a) === t)
+                    .map((a) => pip(a) + either(a === sel, details, ''))
+                    .join('')}</div></div>`,
+              )
+              .join(''),
+            `</div>`,
+            sel ? '' : `<div class="about" id="${box}" role="region" aria-label="Medal details" hidden></div>`,
+            `</article>`,
+          ].join('');
+        };
+        const tally = () =>
+          ($('tally').innerHTML = [
+            `<span>`,
+            D.unlocked,
+            ` of `,
+            A.length,
+            ` medals won `,
+            mark(news.size),
+            `</span><b>`,
+            Math.floor((D.unlocked / A.length) * 100),
+            `%</b><div class="bar"><i style="width:`,
+            pct(D.unlocked, A.length),
+            `%"></i></div><div class="counts">`,
+            METALS.map((t, i) => {
+              const G = A.filter((a) => tier(a) === i);
+              return `<span class="t${i}"><i></i>${t} <b>${G.filter((a) => a.on).length} / ${G.length}</b></span>`;
+            }).join(''),
+            `</div>`,
+          ].join(''));
+        const secs = SECTIONS,
+          views = ['All', 'To do', 'Completed'];
+        const plat = () => {
+          const pl = A.find((a) => a.grade === 'platinum');
+          $('plat').className = 'plat' + (pl.on ? ' got' : '');
+          $('plat').innerHTML = [
+            `<div class="medal">`,
+            medal(pl),
+            `</div><div><div class="which"><h3>`,
+            esc(pl.name),
+            `</h3>`,
+            pill(3),
+            news.has(pl.id) ? '<span class="new">NEW</span>' : '',
+            `</div><p>The only platinum medal. Win every other medal to earn it.</p><div class="prog">`,
+            pl.on ? `<div>${sum(pl)}</div>` : `<div class="bar"><i style="width:${pct(pl.have, pl.goal)}%"></i></div><div>${sum(pl)}</div>`,
+            `</div></div>`,
+          ].join('');
+        };
+        // A tab always keeps room for its count, so showing or clearing one never moves the tabs (shyden-labs/hands-on#216).
+        const tabCount = (n) =>
+          n ? `<span class="new">${n}<span class="sr"> new</span></span>` : '<span class="room" aria-hidden="true"></span>';
+        const nav = () =>
+          ($('nav').innerHTML = secs
+            .map(
+              (x) =>
+                `<button type="button">${icon(FACES[x])}${x}${tabCount(A.filter((a) => news.has(a.id) && a.tab === x).length)}</button>`,
+            )
+            .join(''));
+        $('seg').innerHTML = views.map((x) => `<button type="button">${x}</button>`).join('');
+        const byName = new Map(A.map((a) => [a.name, a])),
+          won = [...D.entries]
+            .reverse()
+            .flatMap((e) => e.earned)
+            .map((n) => byName.get(n))
+            .filter(Boolean);
+        const prize = (a) =>
+          `<button type="button" data-go="${esc(a.id)}" class="prize got${news.has(a.id) ? ' fresh' : ''}"><div class="medal">${medal(a, labelOf(a))}</div>${news.has(a.id) ? '<span class="new">NEW</span>' : ''}<b>${esc(a.name)}</b>${pill(tier(a))}<span>${esc(a.what)}</span></button>`;
+        const medalShelf = () => {
+          const order = [...won].sort((x, y) => news.has(y.id) - news.has(x.id)),
+            got = want === 'Completed' ? order : order.slice(0, Math.max(8, news.size)),
+            latest = news.size ? 'New since last time' : 'Latest medals';
+          return [
+            '<h3>',
+            want === 'Completed' ? 'Every medal won' : latest,
+            '</h3>',
+            got.length
+              ? `<div class="shelf">${got.map(prize).join('')}</div>`
+              : '<p>None yet. The first correct piece of code wins several at once.</p>',
+          ].join('');
+        };
+        const nearly = () => {
+          const near = A.filter((a) => !a.on && a.have && !a.hidden && a.grade !== 'platinum')
+            .sort((x, y) => left(y) - left(x) || x.goal - y.goal)
+            .slice(0, want === 'To do' ? 12 : 6);
+          return near.length ? `<h3>Nearly there</h3><ul class="rows">${near.map(row).join('')}</ul>` : '';
+        };
+        const overview = () =>
+          [
+            want === 'To do' ? '' : medalShelf(),
+            want === 'Completed' ? '' : nearly(),
+            '<div class="key">',
+            ...METALS.map((t, i) => `<span class="t${i}"><i></i>${t}</span>`),
+            '</div>',
+          ].join('');
+        /* Each open bubble goes after the last medal on its medal's own line, so it opens right under the medal at
+           every width, and its arrow points at the medal (shyden-labs/hands-on#110). */
+        const place = () => {
+          for (const about of $('panel').querySelectorAll('.pips > .about')) {
+            const pips = about.parentElement,
+              medal = pips.querySelector(`[aria-controls="${about.id}"][aria-expanded="true"]`);
+            if (!medal) continue;
+            pips.append(about);
+            const line = [...pips.children].filter((x) => x !== about && x.offsetTop === medal.offsetTop);
+            line.at(-1).after(about);
+            const [m, a] = [medal.getBoundingClientRect(), about.getBoundingClientRect()];
+            about.style.setProperty('--x', `${m.left + m.width / 2 - a.left}px`);
+          }
+        };
+        let placing = 0;
+        addEventListener('resize', () => {
+          cancelAnimationFrame(placing);
+          placing = requestAnimationFrame(place);
+        });
+        const show = () => {
+          [...$('nav').children].forEach((b, i) => b.setAttribute('aria-pressed', secs[i] === pick));
+          [...$('seg').children].forEach((b, i) => b.setAttribute('aria-pressed', views[i] === want));
+          if (pick === 'Overview') {
+            $('panel').innerHTML = overview();
+            return;
+          }
+          const T = [...tracksIn(pick)].map(([k, L]) => track(k, L)).join('');
+          $('panel').innerHTML = T
+            ? `<div class="tracks">${T}</div>`
+            : `<p>${either(want === 'Completed', 'Nothing completed here yet.', 'Everything here is complete.')}</p>`;
+          place();
+        };
+        // A NEW mark goes only when its medal is pressed, as an unread message is read only when opened; being shown
+        // in a tab is not seeing it (shyden-labs/hands-on#184). The look is saved at once.
+        const seen = (id) => {
+          if (!news.delete(id)) return;
+          keepSeen();
+          tally();
+          plat();
+          nav();
+        };
+        $('nav').onclick = (e) => {
+          const b = e.target.closest('button');
+          if (!b) return;
+          const to = secs[[...$('nav').children].indexOf(b)];
+          pick = to;
+          show();
+          const bar = $('nav'),
+            tab = bar.children[secs.indexOf(to)];
+          bar.scrollTo({ left: tab.offsetLeft - (bar.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' });
+        };
+        $('seg').onclick = (e) => {
+          const b = e.target.closest('button');
+          if (!b) return;
+          want = b.textContent;
+          try {
+            localStorage.setItem('achievements-shown', want);
+          } catch {}
+          show();
+        };
+        $('panel').onclick = (e) => {
+          const go = e.target.closest('[data-go]');
+          if (go) {
+            const a = A.find((x) => x.id === go.dataset.go);
+            seen(a.id);
+            const at = secs.find((x) => a.tab === x);
+            if (!at) return;
+            pick = at;
+            chosen[cardOf(a)] = a.id;
+            if (want === 'To do') want = 'All';
+            show();
+            const t = [...$('panel').querySelectorAll('[data-id]')].find((x) => x.dataset.id === a.id);
+            t?.focus({ preventScroll: true });
+            t?.closest('.track').scrollIntoView({ block: 'center' });
+            return;
+          }
+          const b = e.target.closest('[data-id]');
+          if (!b) return;
+          // Pressing a medal opens its details; pressing it again closes them.
+          const id = b.dataset.id,
+            k = b.dataset.k;
+          chosen[k] = chosen[k] === id ? undefined : id;
+          seen(id);
+          show();
+          [...$('panel').querySelectorAll('[data-id]')].find((x) => x.dataset.id === id)?.focus({ preventScroll: true });
+          if (chosen[k]) $(b.getAttribute('aria-controls'))?.scrollIntoView({ block: 'nearest' });
+        };
+        // Escape closes the details of the card in focus, and the medal keeps the focus.
+        $('panel').addEventListener('keydown', (e) => {
+          const b = e.key === 'Escape' && e.target.closest('[data-id]');
+          if (!b || !chosen[b.dataset.k]) return;
+          chosen[b.dataset.k] = undefined;
+          show();
+          [...$('panel').querySelectorAll('[data-id]')].find((x) => x.dataset.id === b.dataset.id)?.focus({ preventScroll: true });
+        });
+        tally();
+        plat();
+        nav();
+        show();
+        // Anything that scrolls sideways shows a fade and an arrow at each edge that has more to see.
+        for (const [el, what] of [
+          [$('nav'), 'tabs'],
+          [document.querySelector('.heatbox'), 'days'],
+        ]) {
+          const arrow = (side, word, way) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'go ' + side;
+            b.hidden = true;
+            b.setAttribute('aria-label', `${word} ${what}`);
+            b.innerHTML = '<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>';
+            b.onclick = () =>
+              el.scrollBy({
+                left: way * el.clientWidth * 0.7,
+                behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth',
+              });
+            el.parentElement.append(b);
+            return b;
+          };
+          const back = arrow('back', 'Earlier', -1),
+            on = arrow('on', 'More', 1),
+            look = () => {
+              const end = el.scrollWidth - el.clientWidth;
+              back.hidden = el.scrollLeft < 6;
+              on.hidden = el.scrollLeft > end - 6;
+            };
+          el.addEventListener('scroll', look, { passive: true });
+          const wo = new ResizeObserver(look);
+          wo.observe(el);
+          new MutationObserver(look).observe(el, { childList: true, subtree: true });
+          look();
+        }
+        // Anything unlocked that has not been looked at yet is new.
+        const have = A.filter((a) => a.on).map((a) => a.id);
+        const compare = (seen, save) => {
+          keepSeen = () => save(have.filter((id) => !news.has(id)));
+          if (!seen) return keepSeen();
+          for (const id of have) if (!seen.includes(id)) news.add(id);
+          if (news.size) {
+            tally();
+            plat();
+            nav();
+            show();
+          }
+        };
+        const compareHere = () => {
+          let seen = null;
+          try {
+            seen = JSON.parse(localStorage.getItem('achievements-seen'));
+          } catch {}
+          compare(Array.isArray(seen) ? seen : null, (ids) => {
+            try {
+              localStorage.setItem('achievements-seen', JSON.stringify(ids));
+            } catch {}
+          });
+        };
+        // Badges: anyone can look, the owner can wear one.
+        let worn = D.worn,
+          wear = null;
+        const badgeOf = (id) => D.badges.find((b) => b.id === id && b.on),
+          art = (b) => 'data:image/svg+xml,' + encodeURIComponent(b.svg),
+          bySection = SECTIONS.map((section) => [
+            section,
+            D.badges.filter((b) => b.tab === section).sort((x, y) => x.rank - y.rank),
+          ]).filter(([, list]) => list.length);
+        const badges = () => {
+          const w = badgeOf(worn);
+          $('worn').hidden = $('wearing').hidden = !w;
+          if (w) {
+            $('worn').src = art(w);
+            $('worn').alt = `Wearing the ${w.name} badge`;
+            $('wearing').textContent = w.name;
+          }
+          $('badgeCount').textContent = `${D.badges.filter((b) => b.on).length} of ${D.badges.length} unlocked`;
+          // Grouped like the medals (shyden-labs/hands-on#43), easier ones first. The first section starts open, and wearing
+          // a badge draws the case again without folding what the viewer opened.
+          const folds = [...$('case').querySelectorAll('details')].map((d) => d.open);
+          $('case').innerHTML = bySection
+            .map(([section, list], i) =>
+              [
+                `<details class="badgebox"`,
+                (folds[i] ?? i === 0) ? ' open' : '',
+                `><summary><h3>`,
+                section,
+                `</h3><span class="tally">${list.filter((b) => b.on).length} of ${list.length}</span></summary><div class="case">`,
+                list
+                  .map((b) =>
+                    [
+                      `<div class="emblem`,
+                      b.on ? ' on' : '',
+                      b === w ? ' worn' : '',
+                      `"><img alt="" src="`,
+                      art(b),
+                      `" loading="lazy"><b>`,
+                      esc(b.name),
+                      `</b><p>`,
+                      esc(b.on ? b.says : b.what),
+                      `</p><div class="foot">`,
+                      b.on
+                        ? eitherOf(
+                            wear,
+                            () =>
+                              `<button type="button" data-wear="${esc(b.id)}" aria-pressed="${b === w}" aria-label="${either(b === w, 'Wearing', 'Wear')} ${esc(b.name)}">${either(b === w, 'Wearing', 'Wear')}</button>`,
+                            () => 'Unlocked',
+                          )
+                        : eitherOf(
+                            b.goal > 1,
+                            () =>
+                              `<div class="bar"><i style="width:${pct(b.have, b.goal)}%"></i></div><span>${num(b.have)} of ${num(b.goal)}</span>`,
+                            () => 'Locked',
+                          ),
+                      `</div></div>`,
+                    ].join(''),
+                  )
+                  .join(''),
+                `</div></details>`,
+              ].join(''),
+            )
+            .join('');
+          // The same choice beside the picture (shyden-labs/hands-on#224): none, or any badge unlocked.
+          const choice = (b) =>
+            [
+              `<button type="button" data-wear="${esc(b.id)}" aria-pressed="${b.id === (w?.id ?? '')}">`,
+              b.svg ? `<img alt="" src="${art(b)}">` : '',
+              esc(b.name),
+              `</button>`,
+            ].join('');
+          $('wearList').innerHTML =
+            `<div class="wearGroup">${choice({ id: '', name: 'No badge' })}</div>` +
+            bySection
+              .map(([section, list]) => [section, list.filter((b) => b.on)])
+              .filter(([, won]) => won.length)
+              .map(
+                ([section, won]) =>
+                  `<h4 id="wear${section}">${section}</h4><div class="wearGroup" role="group" aria-labelledby="wear${section}">${won.map(choice).join('')}</div>`,
+              )
+              .join('');
+        };
+        badges();
+        /** Wears a badge, or none for '', and saves it; the list it was pressed in keeps the focus and says how it went. */
+        const choose = async (id, pressed, list, said) => {
+          const was = worn;
+          const show = (on) => {
+            worn = on;
+            badges();
+            [...list.querySelectorAll('[data-wear]')].find((x) => x.dataset.wear === pressed)?.focus();
+          };
+          show(id);
+          try {
+            await wear(id);
+            said.textContent = id ? `Now wearing ${badgeOf(id).name}.` : 'Badge taken off.';
+          } catch (err) {
+            show(was);
+            said.textContent = 'That was not saved: ' + (err?.message || 'please try again.');
+          }
+        };
+        $('case').onclick = (e) => {
+          const b = e.target.closest('[data-wear]');
+          if (b && wear) choose(b.dataset.wear === worn ? '' : b.dataset.wear, b.dataset.wear, $('case'), $('badgeSaid'));
+        };
+        $('wearList').onclick = (e) => {
+          const b = e.target.closest('[data-wear]');
+          if (b && wear && b.dataset.wear !== worn) choose(b.dataset.wear, b.dataset.wear, $('wearList'), $('wearSaid'));
+        };
+        // Recent work shows the newest 10, and each press of Show more 20 older ones, back to the first answer
+        // (shyden-labs/hands-on#64). Every answer stays in the page's data.
+        const ALL = [...D.entries].reverse();
+        let shown = 10;
+        const recent = () => {
+          const E = ALL.slice(0, shown);
+          $('log').innerHTML = E.length
+            ? [
+                `<ol class="work">`,
+                E.map((e) =>
+                  [
+                    `<li tabindex="-1"><div><b>`,
+                    esc(e.title),
+                    `</b><span>`,
+                    [either(e.kind === 'check', 'Check question', ''), e.project, e.language, day(e.at)]
+                      .filter(Boolean)
+                      .map(esc)
+                      .join(', '),
+                    `</span></div><span class="lv `,
+                    eitherOf(
+                      e.after > e.before,
+                      () => 'up',
+                      () => either(e.after < e.before, 'down', ''),
+                    ),
+                    `">`,
+                    eitherOf(
+                      e.after === e.before,
+                      () => `Difficulty ${e.after}`,
+                      () => `Difficulty ${e.before} to ${e.after}`,
+                    ),
+                    `</span><span class="gain`,
+                    either(e.ok || e.kind === 'check', '', ' miss'),
+                    `">`,
+                    gained(e),
+                    `</span></li>`,
+                  ].join(''),
+                ).join(''),
+                `</ol>`,
+                either(
+                  ALL.length > 10,
+                  `<p class="count" id="logCount" role="status">${eitherOf(
+                    E.length < ALL.length,
+                    () => `Showing ${E.length} of ${ALL.length}`,
+                    () => `Showing all ${ALL.length}`,
+                  )}</p>`,
+                  '',
+                ),
+                either(E.length < ALL.length, '<button type="button" class="more edge" id="logMore">Show more</button>', ''),
+              ].join('')
+            : '<p class="empty">Nothing yet. The climb starts at difficulty 1, with the next piece of code.</p>';
+        };
+        recent();
+        $('log').addEventListener('click', (event) => {
+          if (!event.target.closest('#logMore')) return;
+          const from = shown;
+          shown += 20;
+          recent();
+          // Focus moves to the first answer the press added, so a keyboard or screen reader carries on from there.
+          $('log').querySelectorAll('li')[from].focus();
+        });
+        $('updated').textContent = D.updated;
+        // The section menu and Back to top (shyden-labs/hands-on#65).
+        const toc = $('toc'),
+          tocOpen = $('tocOpen'),
+          toTop = $('toTop'),
+          links = [...toc.querySelectorAll('a')],
+          tocFold = $('tocFold'),
+          tocScrim = $('tocScrim'),
+          // Narrower screens: the drawer slides out over a dimmed page, and focus goes into it (shyden-labs/hands-on#200).
+          showList = (open) => {
+            toc.classList.toggle('open', open);
+            tocScrim.classList.toggle('open', open);
+            tocOpen.setAttribute('aria-expanded', String(open));
+            if (open) links[0].focus();
+          },
+          closeList = () => {
+            if (!toc.classList.contains('open')) return;
+            showList(false);
+            tocOpen.focus();
+          };
+        tocOpen.addEventListener('click', () => showList(!toc.classList.contains('open')));
+        tocScrim.addEventListener('click', closeList);
+        toc.addEventListener('click', (event) => {
+          if (event.target.closest('a')) showList(false);
+        });
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') closeList();
+        });
+        // Wide screens: the drawer folds right to left into a strip, and opens again.
+        tocFold.addEventListener('click', () => {
+          const folded = !toc.classList.contains('folded');
+          toc.classList.toggle('folded', folded);
+          document.body.classList.toggle('toc-folded', folded);
+          tocFold.setAttribute('aria-expanded', String(!folded));
+          tocFold.textContent = folded ? '»' : '«';
+        });
+        toTop.addEventListener('click', () => {
+          scrollTo({ top: 0 });
+          document.querySelector('h1').focus({ preventScroll: true });
+        });
+        // The section in view is the last whose top has passed the upper third of the screen. At the very top it is
+        // Top; at the very end it is the last section, whose top the page cannot scroll that far (shyden-labs/hands-on#222;
+        // Bootstrap's scrollspy does the same).
+        const whereAmI = () => {
+          const atEnd = Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 1;
+          const passed = links.filter((a) => document.querySelector(a.hash).getBoundingClientRect().top <= innerHeight * 0.3);
+          let here = passed.at(-1) ?? links[0];
+          if (scrollY < 1) here = links[0];
+          else if (atEnd) here = links.at(-1);
+          for (const a of links) {
+            if (a === here) a.setAttribute('aria-current', 'true');
+            else a.removeAttribute('aria-current');
+          }
+          toTop.hidden = scrollY <= innerHeight;
+        };
+        addEventListener('scroll', whereAmI, { passive: true });
+        addEventListener('resize', whereAmI);
+        whereAmI();
+        // Only the owner can save, so only the owner, signed in with GitHub, is offered the controls (shyden-labs/hands-on#185).
+        const photo = (url) => {
+          if (!/^(https:\/\/raw\.githubusercontent\.com\/|data:image\/|blob:)/.test(url)) return;
+          const i = new Image();
+          i.alt = D.name;
+          i.onload = () => $('face').replaceChildren(i);
+          i.src = url;
+        };
+        let store = null;
+        // The Worker keeps the GitHub key in a locked cookie, so the page keeps none: every call to it carries the cookie
+        // and its header, one at a time per copy across the browser's tabs (shyden-labs/hands-on#227).
+        const worker = (url, o) => throughWorker(D.repo, (at, so) => fetch(at, { ...so, cache: 'no-store' }), navigator.locks)(url, o),
+          // This browser signed in to this copy: a time, shared by every tab, and never a key. Other tabs reload when it
+          // changes, and a load asks the Worker who is signed in only while it is there.
+          marker = `hands-on-signed-in:${D.repo}`,
+          signedIn = (on) => {
+            store = on ? pageStore({ worker: D.signIn.worker, repo: D.repo, ask: worker }) : null;
+          },
+          signSaid = (t) => ($('signSaid').textContent = t),
+          // Reading storage throws in a sandboxed frame (the claude.ai copy), so the tab's storage is read only when it is
+          // used, and stands in as empty where it cannot be read.
+          tabStore = () => {
+            try {
+              return sessionStorage;
+            } catch {
+              return { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+            }
+          },
+          // The marker is shared by every tab of the browser, unlike the pending sign-in (shyden-labs/hands-on#185: one
+          // sign-in covers every tab; it lasts until Sign out, or until GitHub stops taking the key).
+          shareStore = () => {
+            try {
+              return localStorage;
+            } catch {
+              return { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+            }
+          },
+          leaving = {
+            worker: D.signIn.worker,
+            repo: D.repo,
+            get keep() {
+              return tabStore();
+            },
+            ask: worker,
+          },
+          wears = (id) => {
+            worn = id.trim();
+            badges();
+          };
+        const asVisitor = async () => {
+          const at = `https://raw.githubusercontent.com/${D.repo}/results/`;
+          photo(at + 'photo.jpg');
+          try {
+            const saved = await fetch(at + 'badge.txt');
+            if (saved.ok) wears(await saved.text());
+          } catch {}
+        };
+        const asOwner = async () => {
+          const [picture, badge, seen] = await Promise.all(['photo.jpg', 'badge.txt', 'seen.json'].map((name) => store.read(name)));
+          if (picture) photo('data:image/jpeg;base64,' + picture);
+          if (badge !== undefined) wears(atob(badge));
+          // The owner's last look is kept with the results, so it is the same on every device. Each save is a commit, so they wait a little.
+          let soon, last;
+          try {
+            last = seen && JSON.parse(atob(seen));
+          } catch {}
+          compare(Array.isArray(last) ? last : null, (ids) => {
+            if (ids.join() === last?.join()) return;
+            last = ids;
+            clearTimeout(soon);
+            soon = setTimeout(() => store?.save('seen.json', btoa(JSON.stringify(ids))).catch(() => {}), 3000);
+          });
+        };
+        /** Back to a visitor's view: no controls, and Sign in with GitHub again. */
+        const asSignedOut = async (why) => {
+          await signOut(leaving);
+          shareStore().removeItem(marker);
+          signedIn(false);
+          wear = null;
+          badges();
+          $('edit').hidden = true;
+          $('open').hidden = true;
+          $('whoIs').hidden = true;
+          $('signAsk').hidden = false;
+          signSaid(why);
+        };
+        /** A save GitHub refused: the token has expired or been revoked, so the owner signs in again. */
+        const refused = (e) => {
+          if (e?.refused) asSignedOut('GitHub signed you out. Sign in again to save.');
+          throw e;
+        };
+        const connect = async () => {
+          // The key pasted into older pages is no longer used, so it is not kept.
+          try {
+            localStorage.removeItem('hands-on-key');
+          } catch {}
+          if (!D.repo) return compareHere();
+          // The key older pages kept in the browser is no longer used, so it is not kept either.
+          forgetOldKey(D.repo, shareStore());
+          const canSignIn = Boolean(D.signIn.clientId);
+          const go = (as) =>
+            startSignIn({ ...leaving, clientId: D.signIn.clientId, as, go: (url) => location.assign(url) }).catch((err) =>
+              signSaid(err.message),
+            );
+          let wrong = false;
+          try {
+            if (
+              canSignIn &&
+              (await finishSignIn({
+                ...leaving,
+                href: location.href,
+                clean: (url) => history.replaceState(history.state, '', url),
+              }))
+            )
+              shareStore().setItem(marker, String(Date.now()));
+          } catch (e) {
+            // Another account: say so, naming only the owner, and offer the owner's account (shyden-labs/hands-on#185).
+            if (e.owner) {
+              wrong = true;
+              $('wrongSaid').textContent = e.message;
+              $('signAs').textContent = `Sign in as ${e.owner}`;
+              $('signAs').onclick = () => go(e.owner);
+              $('wrongAcct').hidden = false;
+            } else signSaid(e.message);
+          }
+          // Signed in or out in another tab: this one refreshes, and so asks the Worker again, as a reload does.
+          addEventListener('storage', (e) => {
+            if (e.key === marker || e.key === null) location.reload();
+          });
+          // Every load asks the Worker whether the cookie's sign-in is still the owner's; until it says yes, no controls
+          // show (shyden-labs/hands-on#185: a reload never trusts what the tab remembers).
+          const was = shareStore().getItem(marker) !== null;
+          // The head has asked already, unless there was nothing to ask then (a sign-in only now finished).
+          const me = was ? await signedInAs({ ...leaving, ask: askedEarly ? () => askedEarly : worker }) : 'signed_out';
+          if (was && me === 'signed_out') {
+            shareStore().removeItem(marker);
+            signSaid('Your GitHub sign-in has ended. Sign in again to make changes.');
+          }
+          // GitHub not reached is not GitHub saying no: the sign-in is kept, and nothing is shown until it is checked.
+          if (me === 'unreachable') signSaid('GitHub could not be reached to check your sign-in. Refresh to try again.');
+          signedIn(typeof me === 'object');
+          $('signAsk').hidden = !canSignIn || Boolean(store) || wrong;
+          $('signIn').onclick = () => go();
+          if (!store) {
+            compareHere();
+            await asVisitor();
+            return;
+          }
+          // Who the owner is signed in as, with their GitHub picture (shyden-labs/hands-on#185).
+          $('whoName').textContent = me.login;
+          const face = $('whoIs').querySelector('img');
+          face.src = me.avatar;
+          face.hidden = false;
+          $('whoIs').hidden = false;
+          $('signOut').onclick = () => asSignedOut('Signed out.');
+          wear = (id) => store.save('badge.txt', btoa(id)).catch(refused);
+          badges();
+          $('edit').hidden = false;
+          // A kept sign-in shows at once and is checked with GitHub straight after, so a refresh still asks GitHub
+          // (stale-while-revalidate, RFC 5861; shyden-labs/hands-on#230).
+          const checked = me.kept ? signedInAs({ ...leaving, check: true }) : Promise.resolve(me);
+          if (me.kept)
+            checked.then((verdict) => {
+              if (verdict === 'signed_out') return asSignedOut('Your GitHub sign-in has ended. Sign in again to make changes.');
+              if (verdict !== 'unreachable') return;
+              // GitHub not reached is not GitHub saying no: the sign-in is kept, but no controls show until it is checked.
+              signedIn(false);
+              wear = null;
+              badges();
+              $('edit').hidden = true;
+              $('open').hidden = true;
+              $('whoIs').hidden = true;
+              signSaid('GitHub could not be reached to check your sign-in. Refresh to try again.');
+            });
+          $('open').hidden = false;
+          // Who is signed in shows as soon as the Worker says, and the picture, badge and last look load after it: waiting
+          // for them made a signed-in load take 10 s on DEV (shyden-labs/hands-on#230, done in shyden-labs/hands-on#227).
+          asOwner().catch(async (e) => {
+            // A kept sign-in's check says why first: a file GitHub refuses while it runs is the same refusal.
+            if (e?.refused && (await checked) !== 'signed_out') return asSignedOut('GitHub signed you out. Sign in again to save.');
+          });
+          const say = (t) => ($('said').textContent = t);
+          // The picture editor: everything is drawn from v, and the picture always covers the whole square.
+          let v = null;
+          const cv = $('cut'),
+            cx = cv.getContext('2d');
+          const paint = () => {
+            const t = ((v.turn + v.tilt) * Math.PI) / 180,
+              c = Math.cos(t),
+              n = Math.sin(t),
+              reach = Math.abs(c) + Math.abs(n),
+              k = (512 * reach * v.zoom) / Math.min(v.w, v.h);
+            const lim = (a, m) => Math.max(-m, Math.min(m, a)),
+              a = lim(v.x * c + v.y * n, Math.max(0, (v.w * k) / 2 - 256 * reach)),
+              b = lim(v.y * c - v.x * n, Math.max(0, (v.h * k) / 2 - 256 * reach));
+            v.x = a * c - b * n;
+            v.y = a * n + b * c;
+            cx.setTransform(1, 0, 0, 1, 0, 0);
+            cx.clearRect(0, 0, 512, 512);
+            cx.translate(256 + v.x, 256 + v.y);
+            cx.rotate(t);
+            cx.scale(v.flip * k, k);
+            cx.imageSmoothingQuality = 'high';
+            cx.drawImage(v.img, -v.w / 2, -v.h / 2);
+            $('zoom').value = v.zoom;
+            $('tilt').value = v.tilt;
+            $('zoomOut').textContent = Math.round(v.zoom * 100) + '%';
+            $('tiltOut').textContent = v.tilt + '°';
+          };
+          const fresh = () => Object.assign(v, { x: 0, y: 0, zoom: 1, tilt: 0, turn: 0, flip: 1 }),
+            zoomTo = (z) => {
+              const was = v.zoom;
+              v.zoom = Math.max(1, Math.min(5, z));
+              v.x *= v.zoom / was;
+              v.y *= v.zoom / was;
+              paint();
+            };
+          // What the picture looked like when the dialog opened, so closing it asks first only when something changed.
+          const now = () => $('face').querySelector('img');
+          let opened = '';
+          const looks = () => (v ? [v.img === v.first, v.x, v.y, v.zoom, v.tilt, v.turn, v.flip].join() : '');
+          const changed = () => looks() !== opened;
+          // With no picture yet, only Upload and Cancel can be used.
+          const usable = (on) => {
+            for (const el of $('crop').querySelectorAll('#zoom, #tilt, #keep, [data-do]:not([data-do="cancel"])')) el.disabled = !on;
+          };
+          const load = (img, first) => {
+            v = { img, first, w: img.naturalWidth || img.width, h: img.naturalHeight || img.height };
+            fresh();
+            paint();
+            usable(true);
+          };
+          const edit = () => {
+            const img = now();
+            v = null;
+            cx.setTransform(1, 0, 0, 1, 0, 0);
+            cx.clearRect(0, 0, 512, 512);
+            if (img) load(img, img);
+            opened = looks();
+            usable(!!v);
+            $('cropSaid').textContent = $('wearSaid').textContent = '';
+            $('crop').showModal();
+          };
+          /** Cancel and Escape: close at once with nothing changed, otherwise ask first. */
+          const leave = () => {
+            if ($('discard').open) return;
+            if (changed()) $('discard').showModal();
+            else $('crop').close();
+          };
+          $('crop').addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+              e.preventDefault();
+              leave();
+            }
+            // Focus stays inside the dialog (WAI-ARIA Authoring Practices, Dialog (Modal) pattern).
+            if (e.key === 'Tab') {
+              const all = [...$('crop').querySelectorAll('button, input, canvas[tabindex]')].filter((el) => !el.disabled);
+              const [first, last] = [all[0], all.at(-1)];
+              if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+              } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+              }
+            }
+          });
+          // Where closedby is not yet supported, Escape still raises cancel: it is asked about the same way.
+          // Only the dialog's own: the file input's cancel (the picker closed with no file) bubbles up to it too
+          // (HTML Standard, "cancel" on input type=file), and must leave the dialog open (shyden-labs/hands-on#251).
+          $('crop').addEventListener('cancel', (e) => {
+            if (e.target !== $('crop')) return;
+            e.preventDefault();
+            leave();
+          });
+          $('discard').addEventListener('cancel', (e) => {
+            e.preventDefault();
+            $('discard').close();
+          });
+          $('discard').addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+              e.preventDefault();
+              $('discard').close();
+            }
+          });
+          $('keepEditing').onclick = () => $('discard').close();
+          $('discardGo').onclick = () => {
+            $('discard').close();
+            $('crop').close();
+          };
+          $('file').onchange = async () => {
+            const f = $('file').files[0];
+            $('file').value = '';
+            if (!f) return;
+            say('');
+            // A chosen file is a change from the moment it is picked, even while it is still being read.
+            const was = opened;
+            opened = 'a file was chosen';
+            try {
+              load(await createImageBitmap(f), null);
+              $('cropSaid').textContent = '';
+            } catch {
+              opened = was;
+              $('cropSaid').textContent = 'That file could not be read as an image.';
+            }
+          };
+          $('open').onclick = edit;
+          $('zoom').oninput = (e) => v && zoomTo(+e.target.value);
+          $('tilt').oninput = (e) => {
+            if (!v) return;
+            v.tilt = +e.target.value;
+            paint();
+          };
+          const touch = new Map(),
+            gap = () => {
+              const [a, b] = [...touch.values()];
+              return Math.hypot(a.x - b.x, a.y - b.y);
+            };
+          cv.onpointerdown = (e) => {
+            cv.setPointerCapture(e.pointerId);
+            touch.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          };
+          cv.onpointermove = (e) => {
+            const p = touch.get(e.pointerId);
+            if (!p || !v) return;
+            const was = touch.size > 1 ? gap() : 0,
+              f = 512 / cv.clientWidth / touch.size;
+            v.x += (e.clientX - p.x) * f;
+            v.y += (e.clientY - p.y) * f;
+            p.x = e.clientX;
+            p.y = e.clientY;
+            if (was) zoomTo((v.zoom * gap()) / was);
+            else paint();
+          };
+          cv.onpointerup = cv.onpointercancel = (e) => touch.delete(e.pointerId);
+          cv.addEventListener(
+            'wheel',
+            (e) => {
+              e.preventDefault();
+              if (v) zoomTo(v.zoom * Math.exp(-e.deltaY / 500));
+            },
+            { passive: false },
+          );
+          cv.onkeydown = (e) => {
+            const d = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[e.key];
+            if (d && v) {
+              e.preventDefault();
+              v.x += d[0];
+              v.y += d[1];
+              paint();
+            }
+          };
+          $('crop').onclick = (e) => {
+            const a = e.target.dataset.do;
+            if (!a) return;
+            if (a === 'cancel') return leave();
+            if (!v) return;
+            if (a === 'left' || a === 'right') {
+              v.turn += a === 'left' ? -90 : 90;
+              [v.x, v.y] = a === 'left' ? [v.y, -v.x] : [-v.y, v.x];
+            }
+            if (a === 'flip') {
+              v.flip *= -1;
+              v.turn *= -1;
+              v.tilt *= -1;
+              v.x *= -1;
+            }
+            if (a === 'reset') fresh();
+            paint();
+          };
+          $('crop').onclose = () => {
+            touch.clear();
+            if (!$('open').hidden) $('open').focus();
+          };
+          $('keep').onclick = async () => {
+            $('keep').disabled = true;
+            $('cropSaid').textContent = 'Saving the picture…';
+            try {
+              const url = cv.toDataURL('image/jpeg', 0.9);
+              await store.save('photo.jpg', url.split(',')[1]).catch(refused);
+              photo(url);
+              opened = looks();
+              $('crop').close();
+              say('Picture saved.');
+            } catch (e) {
+              // The dialog stays open with the changes, saying why (shyden-labs/hands-on#187).
+              $('cropSaid').textContent = 'The picture was not saved: ' + (e?.message || 'please try again.');
+            }
+            $('keep').disabled = false;
+          };
+        };
+        await connect();
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,43 @@
+# Makes each release from its tag, with the install scripts attached, so the one install command always fetches the
+# latest release's, never unreleased main (shyden-labs/hands-on#67):
+#   https://github.com/shyden-labs/hands-on/releases/latest/download/install.sh (and install.ps1)
+# Releases here are immutable: once published, nothing can be attached (shyden-labs/hands-on#103). Given files,
+# `gh release create` makes a draft, attaches them and only then publishes, GitHub's documented order. The release
+# starts as a pre-release; pages.yml makes it the live one after Shyden's approval (docs/release-process.md, step 8).
+# Its notes are the tag's message, so a release is started by pushing an annotated tag `vX.Y.Z` as the project's App.
+name: release
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+jobs:
+  release:
+    # A copy's setup makes its first release itself, so this would fail there (shyden-labs/hands-on#190).
+    if: github.repository == 'shyden-labs/hands-on'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: write # creates the release with its two files
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      # The annotated tag itself, whose message is the notes, whatever the checkout fetched. The repository is public,
+      # so this needs no credentials.
+      - name: Fetch the tag's notes
+        env:
+          TAG: ${{ github.ref_name }}
+        run: git fetch --depth 1 origin "+refs/tags/$TAG:refs/tags/$TAG"
+      # Each install script names its release and sends it with a bug report (shyden-labs/hands-on#156).
+      - name: Stamp the install scripts with this release
+        env:
+          TAG: ${{ github.ref_name }}
+        run: sh scripts/stamp-version.sh "$TAG" install.sh install.ps1
+      # No --repo: gh refuses it with --notes-from-tag (measured on v0.3.1).
+      - name: Make the pre-release with install.sh and install.ps1 attached
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" install.sh install.ps1 --prerelease --verify-tag --title "$TAG" --notes-from-tag

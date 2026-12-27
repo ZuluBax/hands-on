@@ -1,0 +1,139 @@
+# The one install command (shyden-labs/hands-on#67), run from scratch on every system it promises, up to the
+# GitHub sign-in. The sign-in and the copy itself are proven by hand (Shyden's ruling, 2026-12-12).
+name: install
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  lint:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          $found = @(foreach ($file in 'install.ps1', 'tests/install/windows.ps1', 'tests/install/windows-watchdog.ps1') {
+              Invoke-ScriptAnalyzer -Path $file -Severity Warning, Error
+            })
+          $found | Format-Table -AutoSize -Wrap ScriptName, Line, RuleName, Message
+          if ($found.Count -gt 0) { exit 1 }
+
+  shellcheck:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: shellcheck as POSIX sh
+        run: shellcheck --shell=sh install.sh tests/install/unix.sh
+
+  linux:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: 'ubuntu:latest', via: sudo }
+          - { image: 'debian:stable-slim', via: root }
+          - { image: 'fedora:latest', via: root }
+          - { image: 'archlinux:latest', via: root }
+          - { image: 'alpine:latest', via: doas }
+          # Bazzite, a Fedora Atomic desktop (shyden-labs/hands-on#106): read-only system, no dnf for the friend.
+          - { image: 'ghcr.io/ublue-os/bazzite:stable', via: atomic }
+    name: linux (${{ matrix.image }}, ${{ matrix.via }})
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      # Its own step, named and bounded: a slow registry shows as this download, never as the install test
+      # (shyden-labs/hands-on#149; Bazzite's image is 4.48 GB, too big for GitHub's 10 GB cache).
+      - name: Download the image ${{ matrix.image }}
+        timeout-minutes: 10
+        env:
+          IMAGE: ${{ matrix.image }}
+        # A download that fails is tried again in this step, up to 3 times (Shyden, 2026-12-13, shyden-labs/hands-on#171):
+        # GitHub's image store has reset the connection mid-download; each failure is named.
+        run: |
+          for attempt in 1 2 3; do
+            docker pull "$IMAGE" && exit 0
+            echo "::warning::Download $attempt of 3 of $IMAGE failed"
+            [ "$attempt" = 3 ] || sleep 15
+          done
+          echo "::error::$IMAGE could not be downloaded in 3 tries"
+          exit 1
+      - name: From scratch in a clean container
+        env:
+          IMAGE: ${{ matrix.image }}
+          VIA: ${{ matrix.via }}
+          # Signed in as the job, for the step after sign-in (shyden-labs/hands-on#86); read-only, like the job.
+          GH_TOKEN: ${{ github.token }}
+        run: docker run --rm --env GH_TOKEN --volume "$PWD:/src:ro" "$IMAGE" sh /src/tests/install/unix.sh "$VIA"
+
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: From scratch, beside the runner's own tools
+        env:
+          # Signed in as the job, for the step after sign-in (shyden-labs/hands-on#86); read-only, like the job.
+          GH_TOKEN: ${{ github.token }}
+        run: SRC="$PWD" sh tests/install/unix.sh mac
+
+  # Codex runs a hook in the project's folder: never a program planted there (shyden-labs/hands-on#31).
+  windows-codex-hook:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: The hook runs the player's Node, not the project's
+        run: node tests/install/windows-codex-hook.ts
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        via: [cmd, powershell, pwsh]
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      # The installer's watchdog and its own deadline file never collide (shyden-labs/hands-on#234).
+      - name: The watchdog never blocks the installer's timer file
+        shell: pwsh
+        run: ./tests/install/windows-watchdog.ps1
+      - name: The line pasted, with no git, Node or gh
+        shell: pwsh
+        env:
+          VIA: ${{ matrix.via }}
+          # install.ps1 reads git's newest release from GitHub's API: as the job, not anonymously, whose 60 calls an
+          # hour are shared with every other job on the runner's address (shyden-labs/hands-on#83).
+          GITHUB_TOKEN: ${{ github.token }}
+          # Signed in as the job, for the step after sign-in (shyden-labs/hands-on#86).
+          GH_TOKEN: ${{ github.token }}
+        run: ./tests/install/windows.ps1 -Via $env:VIA
