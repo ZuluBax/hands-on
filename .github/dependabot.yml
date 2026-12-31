@@ -15,9 +15,14 @@ updates:
       interval: 'weekly'
     cooldown:
       default-days: 7
+      # Our own packages arrive at once, as in the template (Shyden, 2026-11-20: every project moves to the latest
+      # version every time; shyden-labs/repo-template#426).
+      exclude:
+        - '@shyden-labs/*'
     open-pull-requests-limit: 0
     commit-message:
       prefix: 'chore'
+      include: 'scope'
     ignore:
       # No typescript-eslint release accepts TypeScript 6.1 or later yet, and trying it fails the whole run. Remove this
       # when one does (shyden-labs/repo-template#127).
@@ -59,6 +64,7 @@ updates:
     open-pull-requests-limit: 0
     commit-message:
       prefix: 'chore'
+      include: 'scope'
     groups:
       # CONFIGURED, not described. Dependabot treats actions/cache,
       # actions/cache/restore and actions/cache/save as three dependencies, so
@@ -103,3 +109,4 @@ updates:
     open-pull-requests-limit: 0
     commit-message:
       prefix: 'chore'
+      include: 'scope'
